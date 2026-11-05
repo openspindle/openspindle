@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- What the bundle's Info.plist adds to cargo-packager's: macOS asks before the app reaches the
+     local network, with this reason, and App Nap never slows it while a job runs in the background. -->
+<plist version="1.0">
+<dict>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>OpenSpindle finds and controls CNC machines on your local network.</string>
+  <key>LSAppNapIsDisabled</key>
+  <true/>
+</dict>
+</plist>

@@ -1,0 +1,18 @@
+[package]
+name = "openspindle-pictures"
+description = "The pictures the app keeps: scenes drawn off the window by the viewer and kept as PNG."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+openspindle-ports = { workspace = true }
+openspindle-present = { workspace = true }
+openspindle-scene = { workspace = true }
+openspindle-viewer = { workspace = true }
+image = { workspace = true }

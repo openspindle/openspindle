@@ -1,0 +1,197 @@
+{
+  "format": "openspindle-tool-library",
+  "version": 2,
+  "units": "mm",
+  "tools": [
+    {
+      "schemaVersion": 5,
+      "id": "makera-wired-probe-2",
+      "name": "Makera Wired Probe 2.0",
+      "kind": "probe",
+      "diameter": 1.5,
+      "flutes": null,
+      "probe": {
+        "touch": "z",
+        "pointer": true
+      },
+      "vendor": "Makera",
+      "productId": null,
+      "productLink": null,
+      "vendorDescription": null,
+      "material": null,
+      "grade": null,
+      "coating": null,
+      "notes": "Wired touch probe with its 1/8″ shank adapter fitted.",
+      "image": null,
+      "model": "/models/makera-wired-probe-2.glb",
+      "geometry": {
+        "shankDiameter": 3.175,
+        "fluteLength": null,
+        "overallLength": 56,
+        "bodyLength": 45.5,
+        "shoulderLength": 4,
+        "shoulderDiameter": 1.5,
+        "tipDiameter": null,
+        "tipLength": null,
+        "pointAngle": null,
+        "taperAngle": null,
+        "cornerRadius": null,
+        "assemblyGaugeLength": null,
+        "numberOfTeeth": null,
+        "threadPitchMin": null,
+        "threadPitchMax": null,
+        "threadProfileAngle": null,
+        "handedness": null,
+        "maxDiameter": null,
+        "upperRadius": null,
+        "taperedTip": null,
+        "threadTip": null,
+        "coolantThrough": null
+      },
+      "holder": null,
+      "shaft": {
+        "segments": [
+          {
+            "height": 1.5,
+            "upperDiameter": 6,
+            "lowerDiameter": 3.5
+          },
+          {
+            "height": 15,
+            "upperDiameter": 6,
+            "lowerDiameter": 6
+          },
+          {
+            "height": 24,
+            "upperDiameter": 12,
+            "lowerDiameter": 12
+          },
+          {
+            "height": 1,
+            "upperDiameter": 8,
+            "lowerDiameter": 8
+          }
+        ]
+      },
+      "presets": [],
+      "postProcess": {
+        "number": 0,
+        "diameterOffset": null,
+        "lengthOffset": null,
+        "turret": null,
+        "manualToolChange": null,
+        "breakControl": null,
+        "liveTool": null,
+        "comment": null
+      },
+      "source": {
+        "format": "native",
+        "fileName": null,
+        "unit": null,
+        "raw": {
+          "builtinId": "makera-wired-probe-2"
+        }
+      }
+    },
+    {
+      "schemaVersion": 5,
+      "id": "makera-3d-probe",
+      "name": "Makera 3D Probe",
+      "kind": "probe",
+      "diameter": 2,
+      "flutes": null,
+      "probe": {
+        "touch": "xyz",
+        "pointer": false
+      },
+      "vendor": "Makera",
+      "productId": null,
+      "productLink": "https://www.makera.com/products/makera-3d-wired-probe",
+      "vendorDescription": "Makera 3D Wired Probe",
+      "material": null,
+      "grade": null,
+      "coating": null,
+      "notes": "3D touch probe with its 1/8″ shank fitted and a Ø2 mm ruby ball on an M2 stylus. The Z1 firmware selects it as T9999.",
+      "image": null,
+      "model": "/models/makera-3d-probe.glb",
+      "geometry": {
+        "shankDiameter": 3.175,
+        "fluteLength": null,
+        "overallLength": 43.3,
+        "bodyLength": 33.3,
+        "shoulderLength": 6.768,
+        "shoulderDiameter": 1,
+        "tipDiameter": null,
+        "tipLength": null,
+        "pointAngle": null,
+        "taperAngle": null,
+        "cornerRadius": null,
+        "assemblyGaugeLength": null,
+        "numberOfTeeth": null,
+        "threadPitchMin": null,
+        "threadPitchMax": null,
+        "threadProfileAngle": null,
+        "handedness": null,
+        "maxDiameter": null,
+        "upperRadius": null,
+        "taperedTip": null,
+        "threadTip": null,
+        "coolantThrough": null
+      },
+      "holder": null,
+      "shaft": {
+        "segments": [
+          {
+            "height": 1.732,
+            "upperDiameter": 3,
+            "lowerDiameter": 1
+          },
+          {
+            "height": 4.5,
+            "upperDiameter": 3,
+            "lowerDiameter": 3
+          },
+          {
+            "height": 0.5,
+            "upperDiameter": 17,
+            "lowerDiameter": 16
+          },
+          {
+            "height": 19.3,
+            "upperDiameter": 17,
+            "lowerDiameter": 17
+          },
+          {
+            "height": 0.5,
+            "upperDiameter": 16,
+            "lowerDiameter": 17
+          },
+          {
+            "height": 1,
+            "upperDiameter": 2.5,
+            "lowerDiameter": 2.5
+          }
+        ]
+      },
+      "presets": [],
+      "postProcess": {
+        "number": 9999,
+        "diameterOffset": null,
+        "lengthOffset": null,
+        "turret": null,
+        "manualToolChange": null,
+        "breakControl": null,
+        "liveTool": null,
+        "comment": null
+      },
+      "source": {
+        "format": "native",
+        "fileName": null,
+        "unit": null,
+        "raw": {
+          "builtinId": "makera-3d-probe"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "openspindle-z1-simulator",
+  "private": true,
+  "description": "Development-only Makera Z1 simulator over TCP, for testing machine adapters without a machine",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node main.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.6",
+    "typescript": "^6"
+  }
+}

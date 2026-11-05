@@ -1,0 +1,26 @@
+[package]
+name = "openspindle-domain"
+description = "The workspace domain: setups and their assemblies, operations and their kinds, tools, models and machine definitions, probing, rules, and compiling a setup to NC. Pure: no I/O."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+openspindle-nc = { workspace = true }
+openspindle-machine-contract = { workspace = true }
+openspindle-rules = { workspace = true }
+openspindle-reasons = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+base64 = { workspace = true }
+indexmap = { workspace = true }
+thiserror = { workspace = true }
+regex = { workspace = true }
+clipper2-sys = { workspace = true }
+uuid = { workspace = true }
+log = { workspace = true }

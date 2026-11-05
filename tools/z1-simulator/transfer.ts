@@ -1,9 +1,9 @@
-import { createHash } from "node:crypto"
+import { md5Hex } from "./shared/lib/md5.ts"
 import {
   FILE_BLOCK_BYTES,
   FRAME_TYPES,
-} from "../../src/machine/firmware/makera/codec.ts"
-import type { Frame } from "../../src/machine/firmware/makera/codec.ts"
+} from "./shared/machine/firmware/makera/codec.ts"
+import type { Frame } from "./shared/machine/firmware/makera/codec.ts"
 
 type Send = (type: number, payload?: Uint8Array | string) => void
 
@@ -124,7 +124,7 @@ export class TransferEndpoint {
           this.awaitRequest(this.session)
           const digest = this.options.placeholderMd5
             ? "0".repeat(32)
-            : createHash("md5").update(data).digest("hex")
+            : md5Hex(data)
           this.send(FRAME_TYPES.fileMd5, digest)
         }
         return

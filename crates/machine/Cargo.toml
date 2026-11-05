@@ -1,0 +1,27 @@
+[package]
+name = "openspindle-machine"
+description = "The machine controller (`core`) and its firmware adapters (`firmware`): one connection, admission, commands, jobs and reads, publishing snapshots."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+openspindle-nc = { workspace = true }
+openspindle-machine-contract = { workspace = true }
+openspindle-rules = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+log = { workspace = true }
+tokio = { workspace = true }
+md-5 = { workspace = true }
+regex = { workspace = true }
+uuid = { workspace = true }
+futures = { workspace = true }
+chrono = { workspace = true }
+socket2 = { workspace = true }

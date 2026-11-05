@@ -1,0 +1,21 @@
+[package]
+name = "openspindle-mcp"
+description = "An MCP server over stdio for OpenSpindle's automation session: tools by what their commands do."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "openspindle-mcp"
+path = "src/main.rs"
+
+[dependencies]
+openspindle-app = { workspace = true }
+openspindle-automation = { workspace = true }
+openspindle-control = { workspace = true }
+serde_json = { workspace = true }

@@ -1,0 +1,20 @@
+[package]
+name = "openspindle-automation"
+description = "What agents and scripts call: the command catalog, commands as JSON, state as JSON, and waits, over a headless app core."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+# The app's composition (compose.rs), headless.
+openspindle = { workspace = true }
+openspindle-app = { workspace = true }
+openspindle-control = { workspace = true }
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread"] }

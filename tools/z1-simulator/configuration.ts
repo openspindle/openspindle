@@ -1,4 +1,4 @@
-import type { MachineLimits } from "../../src/domain/motion/limits.ts"
+import type { MachineLimits } from "./shared/domain/motion/limits.ts"
 
 export const CONFIGURATION_PATH = "/sd/config.txt"
 

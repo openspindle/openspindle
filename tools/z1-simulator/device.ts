@@ -1,15 +1,16 @@
 import {
   Z1_DEFAULT_LIMITS,
   readZ1MotionLimits,
-} from "../../src/domain/fixtures/makera-z1/motion.ts"
-import { SETTER_RADIUS } from "../../src/domain/fixtures/makera-z1/tool-setter.ts"
-import type { MachineLimits } from "../../src/domain/motion/limits.ts"
-import { readSimulatedBedLine } from "../../src/machine/contract/simulator.ts"
-import type { SimulatedBed } from "../../src/machine/contract/simulator.ts"
-import { FRAME_TYPES } from "../../src/machine/firmware/makera/codec.ts"
-import type { Frame } from "../../src/machine/firmware/makera/codec.ts"
+} from "./shared/domain/fixtures/makera-z1/motion.ts"
+import { SETTER_RADIUS } from "./shared/domain/fixtures/makera-z1/tool-setter.ts"
+import type { MachineLimits } from "./shared/domain/motion/limits.ts"
+import { readSimulatedBedLine } from "./shared/machine/contract/simulator.ts"
+import type { SimulatedBed } from "./shared/machine/contract/simulator.ts"
+import { FRAME_TYPES } from "./shared/machine/firmware/makera/codec.ts"
+import type { Frame } from "./shared/machine/firmware/makera/codec.ts"
 import {
   CLEARANCE_Z,
+  BALL_RADIUS,
   DEFAULT_SURFACE_Z,
   changeTool,
   heightSpan,
@@ -260,6 +261,9 @@ export class SimulatedZ1 {
     this.homed = options.homed
     this.speed = options.speed
     this.tool = options.tool
+    // The firmware restores the tool's measurement from EEPROM (TOOLMZ): the simulated
+    // machine's tool sensor contact for it (`sensorZ`). No reference until work Z is set.
+    if (options.tool >= 0) this.lengths.measured = sensorZ(options.tool)
     this.bedClean = options.bedClean
     this.anchor1 = [options.anchors[0], options.anchors[1]]
     this.transfer = new TransferEndpoint(send, options.transfer, log)
@@ -722,7 +726,9 @@ export class SimulatedZ1 {
         this.mpos[index] = Number(
           (this.mpos[index] + Number(axis[2])).toFixed(4)
         )
-        this.queueMove(from, word(code, "F") ?? this.seekRate, 0, false)
+        // SimpleShell::jog: F is a share of the axis's max rate (default 1), not mm/min.
+        const scale = word(code, "F") ?? 1
+        this.queueMove(from, this.limits.axisRate[index] * scale, 0, false)
       }
       this.ok(text)
       return
@@ -747,6 +753,16 @@ export class SimulatedZ1 {
     }
     if (code === "M375.1") {
       this.heightMap()
+      return
+    }
+    if (/^M0*499(?:\.[01])?(?![\d.])/.test(code)) {
+      // ATCHandler's M499: the tool, the machine Z at which the reference tool and the tool in
+      // the spindle met the tool sensor (0 for none measured), and their difference.
+      const { reference, measured, offset } = this.lengths
+      this.lines(
+        `tool:${this.tool} ref:${f3(reference ?? 0)} cur:${f3(measured ?? 0)} offset:${f3(offset)}`
+      )
+      this.ok(text)
       return
     }
     if (code === "M490.2") {
@@ -1327,7 +1343,8 @@ export class SimulatedZ1 {
   /**
    * G38.2 to G38.5 (ZProbe::probe_XYZ): X Y Z are distances in either distance mode, searched at
    * F without the override. It waits for the moves before it to end; going down, the probe
-   * meets the tool sensor under it, else the stock top, and the touch stops it there at once.
+   * meets the tool sensor under it, else the stock top, and sideways the stock's box, the ball's
+   * radius off its face; the touch stops it there at once.
    * Once it has stopped, the contact goes to the line's stream (`say`) and the line is `done`;
    * G38.2 and G38.4 halt with a probe failure when it meets nothing.
    */
@@ -1341,14 +1358,23 @@ export class SimulatedZ1 {
       const target = this.mpos.map(
         (value, index) => value + (word(code, "XYZ"[index]) ?? 0)
       ) as Xyz
-      const surface = this.surfaceAt(target[0], target[1])
       const toward = subcode === 2 || subcode === 3
-      if (toward && this.mpos[2] <= surface) {
+      const side =
+        toward && (target[0] !== this.mpos[0] || target[1] !== this.mpos[1])
+          ? this.stockContact(this.mpos, target)
+          : null
+      if (side === "inside") {
         this.halt(3, "Error:ZProbe triggered before move, aborting command.")
         return
       }
-      const met = toward && target[2] <= surface
-      if (met) target[2] = surface
+      const surface = this.surfaceAt(target[0], target[1])
+      if (!side && toward && this.mpos[2] <= surface) {
+        this.halt(3, "Error:ZProbe triggered before move, aborting command.")
+        return
+      }
+      const met = !!side || (toward && target[2] <= surface)
+      if (side) for (const index of [0, 1, 2]) target[index] = side[index]
+      else if (met) target[2] = surface
       const from: Xyz = [...this.mpos]
       for (const index of [0, 1, 2]) this.mpos[index] = target[index]
       // Probe moves carry no line (Robot::delta_move).
@@ -1368,13 +1394,53 @@ export class SimulatedZ1 {
         say(
           `[PRB:${f3(target[0])},${f3(target[1])},${f3(target[2])}:${flag(met)}]`
         )
-        if (met) this.log(`probe contact at machine Z ${f3(surface)}`)
+        if (met) this.log(`probe contact at machine Z ${f3(target[2])}`)
         // Meeting nothing, it searches its whole distance, then alarms.
         if (!met && (subcode === 2 || subcode === 4))
           this.halt(3, "ALARM: Probe fail")
         else done()
       })
     })
+  }
+
+  /**
+   * Where a probe moving sideways from `from` to `to` first meets the stock's box, whose sides
+   * stand from the support up to the stock top, and where the ball's centre then stops: the
+   * ball's radius off the face it reaches. "inside" when it starts in the box already; null
+   * when the travel meets no side.
+   */
+  private stockContact(from: Xyz, to: Xyz): Xyz | "inside" | null {
+    const stock = this.bed?.stock
+    if (!this.bed || !stock) return null
+    const low: Xyz = [
+      stock.min[0] - BALL_RADIUS,
+      stock.min[1] - BALL_RADIUS,
+      this.bed.support,
+    ]
+    const high: Xyz = [
+      stock.max[0] + BALL_RADIUS,
+      stock.max[1] + BALL_RADIUS,
+      stock.top,
+    ]
+    let enter = 0
+    let leave = 1
+    let inside = true
+    let missed = false
+    for (const axis of [0, 1, 2]) {
+      const travel = to[axis] - from[axis]
+      if (from[axis] < low[axis] || from[axis] > high[axis]) inside = false
+      if (travel === 0) {
+        if (from[axis] < low[axis] || from[axis] > high[axis]) missed = true
+        continue
+      }
+      const near = (low[axis] - from[axis]) / travel
+      const far = (high[axis] - from[axis]) / travel
+      enter = Math.max(enter, Math.min(near, far))
+      leave = Math.min(leave, Math.max(near, far))
+    }
+    if (inside) return "inside"
+    if (missed || enter > leave) return null
+    return from.map((value, axis) => value + (to[axis] - value) * enter) as Xyz
   }
 
   /**

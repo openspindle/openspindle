@@ -1,0 +1,20 @@
+[package]
+name = "openspindle-scene"
+description = "Plain render data, the orbit camera and picking: what the viewer draws, without GL."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+openspindle-mesh = { workspace = true }
+glam = { workspace = true }
+serde = { workspace = true, optional = true }
+
+[features]
+# Serialize/Deserialize on the camera, its presets, the visual style, pick ids and boxes.
+serde = ["dep:serde", "glam/serde", "openspindle-mesh/serde"]

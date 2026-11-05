@@ -1,0 +1,15 @@
+[package]
+name = "openspindle-rules"
+description = "Rules and the one runner every stage of checking shares: a rule's test, how a failure is located, measured, explained and fixed, and how a project sets a rule. Pure: no I/O."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true }
+indexmap = { workspace = true }

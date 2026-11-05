@@ -1,0 +1,23 @@
+[package]
+name = "openspindle-control"
+description = "What automation clients call, and the control channel the app serves them on: loopback, a token file, and the client's origin from its connection."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+openspindle-app = { workspace = true }
+openspindle-ports = { workspace = true }
+openspindle-rpc = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+log = { workspace = true }
+# The server's listener and connections run on the app's runtime (a Handle); it builds none.
+tokio = { version = "1", default-features = false, features = ["rt", "sync", "net", "io-util", "time", "macros"] }
+getrandom = "0.3"

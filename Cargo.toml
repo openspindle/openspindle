@@ -1,0 +1,113 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/*", "xtask"]
+# Third-party code kept with local fixes (vendor/README.md); not ours to lint.
+exclude = ["vendor"]
+
+[workspace.package]
+version = "0.3.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.90"
+repository = "https://github.com/openspindle/openspindle"
+
+[workspace.dependencies]
+# internal
+openspindle-rpc = { path = "crates/rpc" }
+openspindle-host = { path = "crates/host" }
+openspindle-scene = { path = "crates/scene" }
+openspindle-mesh = { path = "crates/mesh" }
+openspindle-ports = { path = "crates/ports" }
+openspindle-app = { path = "crates/app" }
+openspindle-control = { path = "crates/control" }
+openspindle-automation = { path = "crates/automation" }
+openspindle = { path = "apps/openspindle" }
+openspindle-adapters = { path = "crates/adapters" }
+openspindle-present = { path = "crates/present" }
+openspindle-pictures = { path = "crates/pictures" }
+openspindle-viewer = { path = "crates/viewer" }
+openspindle-ui = { path = "crates/ui" }
+openspindle-machine-contract = { path = "crates/machine-contract" }
+openspindle-rules = { path = "crates/rules" }
+openspindle-nc = { path = "crates/nc" }
+openspindle-reasons = { path = "crates/reasons" }
+openspindle-machine = { path = "crates/machine" }
+openspindle-domain = { path = "crates/domain" }
+openspindle-formats = { path = "crates/formats" }
+openspindle-cad = { path = "crates/cad" }
+
+# CAD kernel: OpenCASCADE (LGPL 2.1), built once from occt-sys's source into the target folder
+# and linked statically; only openspindle-cad uses it, through its own cxx bridge. The app's
+# source and this build let users relink it.
+occt-sys = "7.8.1"
+cxx = "1"
+cxx-build = "1"
+
+# foundation
+serde = { version = "1", features = ["derive", "rc"] }
+indexmap = { version = "2", features = ["serde"] }
+serde_path_to_error = "0.1"
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+thiserror = "2"
+log = { version = "0.4", features = ["std"] }
+tokio = { version = "1", features = ["rt", "macros", "sync", "time", "fs", "io-util", "net", "process"] }
+tokio-util = "0.7"
+futures = { version = "0.3", default-features = false, features = ["std"] }
+sha2 = "0.10"
+md-5 = "0.10"
+regex = "1"
+clipper2-sys = "1"
+base64 = "0.22"
+uuid = { version = "1", features = ["v4"] }
+socket2 = { version = "0.6", features = ["all"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+tempfile = "3"
+
+futures-core = "0.3"
+glam = "0.34"
+
+# UI and 3D (eframe on wgpu)
+egui = "0.37"
+eframe = { version = "0.37", default-features = false, features = ["wgpu", "accesskit", "clipboard", "default_fonts", "wayland", "x11"] }
+# wgpu: the version egui-wgpu 0.37 uses, so the tree has one wgpu (the viewer; ui and the root reach it through egui-wgpu).
+egui-wgpu = "0.37"
+wgpu = { version = "30", default-features = false, features = ["metal", "vulkan", "dx12", "gles", "wgsl"] }
+bytemuck = { version = "1.25", features = ["derive"] }
+# Waits for wgpu's adapter list when choosing the backends before the window opens.
+pollster = "0.4"
+# Bundled PNGs (the product image) decoded into textures, by ui only.
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+# The machine camera's JPEG pictures, decoded by adapters (already in the tree through tiff).
+zune-jpeg = { version = "0.5", default-features = false, features = ["std"] }
+# `extras`: application attributes such as `_FACE` (a STEP model's face per vertex) read as valid.
+gltf = { version = "1.4", default-features = false, features = ["utils", "extras"] }
+# Native file dialogs, for the app only. Linux: the desktop portal (zenity as the fallback), with
+# the Wayland window handle so the portal parents the dialog; macOS and Windows need no features.
+rfd = { version = "0.17", default-features = false, features = ["xdg-portal", "wayland"] }
+# Native menus, for the app on macOS only (Stop stays reachable while a file dialog's sheet holds
+# the window). No GTK or libxdo: the app does not build them on Linux.
+muda = { version = "0.21", default-features = false }
+
+
+[workspace.lints.rust]
+# Denied everywhere; the allowed modules are crates/cad/src/occt.rs (the cxx bridge to
+# OpenCASCADE), apps/openspindle/src/titlebar.rs and apps/openspindle/src/notifications.rs (calls
+# the AppKit and notification bindings mark unsafe), each saying why at its top.
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+strip = "debuginfo"
+
+# egui-wgpu with OpenSpindle fixes (vendor/README.md).
+[patch.crates-io]
+egui-wgpu = { path = "vendor/egui-wgpu" }

@@ -1,0 +1,19 @@
+[package]
+name = "openspindle-viewer"
+description = "OpenSpindle's 3D viewer: the scene drawn with wgpu into a render pass the UI owns."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+openspindle-mesh = { workspace = true }
+openspindle-scene = { workspace = true }
+wgpu = { workspace = true }
+bytemuck = { workspace = true }
+log = { workspace = true }
+thiserror = { workspace = true }

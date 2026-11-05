@@ -1,0 +1,23 @@
+[package]
+name = "openspindle-app"
+description = "Application state, commands, undo and async orchestration, without UI."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+openspindle-ports = { workspace = true }
+openspindle-rules = { workspace = true }
+openspindle-mesh = { workspace = true, features = ["serde"] }
+openspindle-scene = { workspace = true, features = ["serde"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+log = { workspace = true }
+thiserror = { workspace = true }
+uuid = { workspace = true }
