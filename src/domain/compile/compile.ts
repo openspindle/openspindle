@@ -256,24 +256,56 @@ function unreadableLines(
 ): Diagnostic | null {
   if (!program.unreadable) return null
   const { line, problem, count } = program.unreadable
+  const { where, own, subject } = programLine(plate, spans, line)
+  const more =
+    count > 1 ? `; ${plural(count - 1, "more line")} cannot either` : ""
+  return error(
+    "nc-unreadable",
+    `${where} ${own} ${NC_BLOCK_PROBLEMS[problem]}, so the machine cannot run it as written${more}.`,
+    { subject, line: own }
+  )
+}
+
+/**
+ * The first arc of the program whose centre does not fit its end points, as a diagnostic of its
+ * operation; null when there is none. The preview leaves such an arc out, but the machine still
+ * moves along one: the Z1 takes the radius from the start and ends with a straight move to the
+ * end point, a path no check of the plate has seen.
+ */
+function invalidArcs(
+  plate: Plate,
+  program: GCodeProgram,
+  spans: readonly OperationSpan[]
+): Diagnostic | null {
+  if (!program.invalidArcs) return null
+  const { line, count } = program.invalidArcs
+  const { where, own, subject } = programLine(plate, spans, line)
+  const more =
+    count > 1 ? `; there are ${plural(count - 1, "more such arc")}` : ""
+  return error(
+    "nc-invalid-arc",
+    `${where} ${own} is an arc whose centre does not fit its end points, so the machine would cut a path the preview cannot show${more}.`,
+    { subject, line: own }
+  )
+}
+
+/** Where a line of the program is: its operation, and its line number within it. */
+function programLine(
+  plate: Plate,
+  spans: readonly OperationSpan[],
+  line: number
+) {
   const span = spans.find(
     (item) => line >= item.bodyStartLine && line <= item.endLine
   )
   const operation = plate.operations.find(
     (item) => item.id === span?.operationId
   )
-  const own = span ? line - span.bodyStartLine + 1 : line
-  const where = operation ? `${operation.name}, line` : "Line"
-  const more =
-    count > 1 ? `; ${plural(count - 1, "more line")} cannot either` : ""
-  return error(
-    "nc-unreadable",
-    `${where} ${own} ${NC_BLOCK_PROBLEMS[problem]}, so the machine cannot run it as written${more}.`,
-    {
-      subject: operation ? operationSubject(operation.id) : PLATE_SUBJECT,
-      line: own,
-    }
-  )
+  return {
+    where: operation ? `${operation.name}, line` : "Line",
+    own: span ? line - span.bodyStartLine + 1 : line,
+    subject: operation ? operationSubject(operation.id) : PLATE_SUBJECT,
+  }
 }
 
 function compileUncached(plate: Plate, tools: readonly Tool[]): CompiledPlate {
@@ -340,6 +372,8 @@ function compileUncached(plate: Plate, tools: readonly Tool[]): CompiledPlate {
   const { program, sections } = parsed(plate, text, spans, kit)
   const unreadable = unreadableLines(plate, program, spans)
   if (unreadable) diagnostics.push(unreadable)
+  const arcs = invalidArcs(plate, program, spans)
+  if (arcs) diagnostics.push(arcs)
   const pausePoints: PausePoint[] = [
     ...sections
       .filter((section) => section.kind === "pause")

@@ -6,7 +6,8 @@
  * a machine's firmware (`GCodeFirmware`) places the codes it reads its own way:
  * machine coordinates, probing and tool changes. Blocks it cannot follow are left
  * out, so the preview is not a machining verification or collision check. Lines that
- * cannot run as written (`readNcBlock`) are left out too, and reported (`unreadable`).
+ * cannot run as written (`readNcBlock`) are left out too, and reported (`unreadable`), as are
+ * arcs whose centre does not fit their end points (`invalidArcs`).
  */
 import { readNcBlock } from "@/machine/contract"
 import type { NcBlockProblem } from "@/machine/contract"
@@ -174,6 +175,16 @@ export type UnreadableLines = {
   readonly count: number
 }
 
+/**
+ * The arcs a program holds that the preview cannot draw, as their centre does not fit their end
+ * points: the first, and how many. The machine still runs them, along a path the preview does not
+ * show.
+ */
+export type InvalidArcs = {
+  readonly line: number
+  readonly count: number
+}
+
 /** A work offset a program sets, from a segment on (`GCodeProgram.offsets`). */
 export type ProgramOffset = {
   /** The first segment it applies to: the next one after the block that set it. */
@@ -193,6 +204,8 @@ export interface GCodeProgram {
   tools: number[]
   /** Lines the preview leaves out as they cannot run as written; null when every line can. */
   unreadable: UnreadableLines | null
+  /** Arcs the preview leaves out as their centre does not fit their end points; null when none. */
+  invalidArcs: InvalidArcs | null
   /**
    * The work offsets in effect, as G92 and a firmware's blocks set them (`FirmwareEffect.offset`),
    * in segment order: one from the first segment, [0, 0, 0] unless a block before it sets
@@ -358,6 +371,8 @@ export function parseGCode(
   const tools = new Set<number>()
   let firstUnreadable: Omit<UnreadableLines, "count"> | null = null
   let unreadableCount = 0
+  let firstInvalidArc: number | null = null
+  let invalidArcCount = 0
   let position: Point3 = firmware?.initialPosition
     ? [...firmware.initialPosition]
     : [0, 0, 0]
@@ -656,6 +671,11 @@ export function parseGCode(
           )
         : null
       if (!points) {
+        // Absolute centres (G90.1) are not drawn either; the program rules report those.
+        if (incrementalArcCenters) {
+          firstInvalidArc ??= line
+          invalidArcCount++
+        }
         position = target
         continue
       }
@@ -691,6 +711,10 @@ export function parseGCode(
       ...firstUnreadable,
       count: unreadableCount,
     },
+    invalidArcs:
+      firstInvalidArc === null
+        ? null
+        : { line: firstInvalidArc, count: invalidArcCount },
     offsets,
   }
 }
