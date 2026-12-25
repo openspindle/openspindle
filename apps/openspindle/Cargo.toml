@@ -56,7 +56,8 @@ winit = { version = "0.30", default-features = false }
 
 # The installable app, built by `cargo xtask bundle` with cargo-packager (docs/releasing.md):
 # OpenSpindle.app and its DMG on macOS, the NSIS installer on Windows. Paths are relative to this
-# folder. The bundle carries the assets (paths::assets finds them in Resources/assets on macOS and
+# folder. xtask adds the staged Z1 simulator under tools/z1-simulator.
+# The bundle carries the assets (paths::assets finds them in Resources/assets on macOS and
 # beside the executable on Windows) and the Autodesk Fusion add-in (paths::fusion_add_in, in
 # fusion360 beside them), which the Fusion dialog installs in Fusion; the fonts are compiled in.
 [package.metadata.packager]

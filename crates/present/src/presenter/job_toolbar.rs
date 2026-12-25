@@ -18,8 +18,14 @@ fn resume(state: &AppState, job: &JobState) -> Option<ActionVm> {
     let session = state.job.session.as_ref().filter(|session| session.id == job.id)?;
     // Before its first line a job reports the line above it, which it never played.
     let line = job.progress.as_ref()?.line.max(session.start_line.unwrap_or(0));
-    let selected = state.selected_toolpath()?.ready()?;
-    if line < 2 || selected.program != session.data.program {
+    // A contact routine can only report a complete set of measurements.
+    let line = session
+        .data
+        .operations
+        .iter()
+        .find(|span| span.contacts && u64::from(span.first_line) <= line && line <= u64::from(span.last_line))
+        .map_or(line, |span| u64::from(span.first_line));
+    if line < 2 || !openspindle_app::can_resume(state, &job.id) {
         return None;
     }
     Some(action(state, format!("Resume from Line {line}"), Command::Job(JobCmd::ResumeFrom(line))))

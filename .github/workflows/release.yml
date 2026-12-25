@@ -76,6 +76,10 @@ jobs:
       # No dependency cache: a signed release builds everything from the registry. The universal
       # app joins an Apple silicon and an Intel build.
       - run: rustup toolchain install stable --profile minimal --target aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          package-manager-cache: false
       - run: cargo install cargo-packager --version 0.11.8 --locked
 
       - name: Build, sign and notarize
@@ -148,6 +152,10 @@ jobs:
 
       # No dependency cache: a release builds everything from the registry.
       - run: rustup toolchain install stable --profile minimal
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          package-manager-cache: false
       - run: cargo install cargo-packager --version 0.11.8 --locked
 
       # Not signed yet: Windows warns before it runs an installer from the internet that no

@@ -195,10 +195,7 @@ fn describe_machine(cmd: &MachineCmd, state: &AppState) -> Description {
         // Run is described from the request's own program (`describe_run`); this is the
         // program that would run now.
         MachineCmd::Run => {
-            let program = state.workspace.outline.selected.clone().and_then(|plate| {
-                let key = state.toolpaths.get(&plate)?.ready()?.key;
-                Some((plate, key))
-            });
+            let program = openspindle_app::ready_program(state);
             describe_run(program.as_ref(), state)
         }
         MachineCmd::Stop => ("Stop the machine".to_owned(), Vec::new()),
@@ -465,10 +462,11 @@ fn on_off(enabled: bool) -> &'static str {
 }
 
 /// Run of the program captured in the request: its setup and plan.
-fn describe_run(program: Option<&(SetupId, openspindle_ports::PlanKey)>, state: &AppState) -> Description {
-    let Some((plate, key)) = program else {
+fn describe_run(program: Option<&openspindle_app::RunApproval>, state: &AppState) -> Description {
+    let Some(run) = program else {
         return ("Run (no program was ready when it was asked)".to_owned(), Vec::new());
     };
+    let plate = &run.setup;
     let label = setup_label(state, plate);
     let title = format!("Run “{label}”");
     let mut details = vec![reading("Setup", label, "")];
@@ -476,14 +474,16 @@ fn describe_run(program: Option<&(SetupId, openspindle_ports::PlanKey)>, state: 
         details.push(reading("Machine", format!("{} ({})", device.name, device.host), ""));
     }
     let slot = state.toolpaths.get(plate);
-    let data = slot.and_then(|slot| slot.ready()).filter(|data| data.key == *key);
+    let data = slot.and_then(|slot| slot.ready()).filter(|data| data.key == run.key);
     let Some(data) = data else {
         details.push(reading("Program", "Changed since it was asked: the request expires".to_owned(), ""));
         return (title, details);
     };
     let lines = data.program.lines().count();
     details.push(reading("Program", number_text(Some(lines as f64), 0), "lines"));
-    if let Some(line) = openspindle_app::start_line(state) {
+    let skip = run.kept_tool.map_or_else(|| "Off".to_owned(), |tool| format!("On (T{tool})"));
+    details.push(reading("Skip First Tool Change", skip, ""));
+    if let Some(line) = run.start_line {
         details.push(reading("Start Line", number_text(Some(line as f64), 0), ""));
     }
     details.push(reading("Moves", number_text(Some(data.len() as f64), 0), ""));

@@ -35,7 +35,7 @@ fn clears_the_way(block: &NcBlock) -> bool {
     block.has('G', 53.0)
         || block.words.iter().all(|word| match word.letter {
             'G' => MODES.contains(&word.value) || WORK_OFFSETS.contains(&word.value),
-            'M' => word.value == 5.0,
+            'M' => matches!(word.value, 5.0 | 9.0 | 600.0),
             'T' | 'F' | 'S' => true,
             _ => false,
         })
@@ -111,8 +111,25 @@ fn check(modal: &ModalState, lines: &[&str], line: u64, block: &NcBlock) -> Resu
 fn lead_in(lines: &[&str], line: u64, modal: &ModalState) -> Vec<String> {
     let index = line as usize - 1;
     let before = &lines[..index];
+    let remaining = &lines[index..];
+    // Starting inside the shutdown (after the retract) needs no lead-in. Restoring
+    // the prior cut here could start a spindle just to stop it again.
+    if remaining.iter().all(|code| {
+        read_nc_block(code)
+            .words
+            .iter()
+            .all(|word| word.letter == 'M' && matches!(word.value, 2.0 | 5.0 | 9.0 | 30.0))
+    }) {
+        return Vec::new();
+    }
     let state = before_line(lines, line);
-    if reaches_tool_change(&lines[index..]) {
+    // The compiler starts each operation (and the footer) with a complete retract and
+    // shutdown. The new operation may pause or probe before selecting a tool. Never
+    // reconstruct the previous cut just to play this boundary.
+    let mut commands = remaining.iter().copied().filter(|line| !line.is_empty()).peekable();
+    commands.next_if_eq(&"G21 G90 G17 G94");
+    let boundary = commands.next() == Some(CLEARANCE) && commands.next() == Some("M5 M9");
+    if boundary || reaches_tool_change(remaining) {
         let mut lead = restore_modes(&state);
         lead.extend(motion(&state));
         return lead;
@@ -151,10 +168,22 @@ pub fn start_makera_program(program: &PreparedProgram, line: u64) -> Result<Prep
         return Err(ProgramError::new(message, None));
     }
     let index = line as usize - 1;
-    let modal = lines[..index]
+    let mut modal = initial_modal_state();
+    for code in &lines[..index] {
+        let block = read_nc_block(code);
+        modal = next_modal_state(&modal, &block);
+        // The Z1 stops for M6 and can travel to its setter. No coordinate of the old
+        // tool describes where the new one is, even when the next move sets only Z.
+        if block.has('M', 6.0) {
+            modal.spindle_on = false;
+            modal.position = [f64::NAN; 3];
+        }
+    }
+    let first = lines[index..]
         .iter()
-        .fold(initial_modal_state(), |state, line| next_modal_state(&state, &read_nc_block(line)));
-    let block = read_nc_block(lines[index]);
+        .find(|code| !code.is_empty())
+        .ok_or_else(|| refused("No executable lines remain at this start line.".to_owned(), line))?;
+    let block = read_nc_block(first);
     check(&modal, &lines[..index], line, &block)?;
     let lead = lead_in(&lines, line, &modal);
     let parts = makera_parts_from(&lines, line, lead)?;

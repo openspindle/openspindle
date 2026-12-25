@@ -63,6 +63,7 @@ impl Core {
     /// program's first ([`kept_tool`]).
     pub(super) fn keep_tool(&mut self, keep: bool) {
         self.state.job.keep_tool = keep;
+        self.expire_approvals(false);
     }
 
     /// The line the next Run starts from, for the selected setup's program; the first line, or
@@ -76,18 +77,20 @@ impl Core {
     /// Clears the job that ended and chooses `line` of the program it ran, so that Run takes it up
     /// from there. It moves nothing: Run is still the user's.
     pub(super) fn resume_from(&mut self, line: u64) {
-        let ended = self.state.machine.snapshot.job.as_ref().is_some_and(|job| job.phase.is_terminal());
-        if !ended {
+        let Some(job) = self.state.machine.snapshot.job.as_ref() else { return };
+        if !job.phase.is_terminal() || !can_resume(&self.state, &job.id) {
             return;
         }
-        let program = self.state.job.session.as_ref().map(|session| session.data.program.clone());
-        self.keep_start_line(Some(line), program);
+        self.choose_start_line(Some(line));
         self.dismiss_job();
     }
 
     fn keep_start_line(&mut self, line: Option<u64>, program: Option<Arc<str>>) {
         let start = line.filter(|line| *line > 1).zip(program);
-        self.state.job.start = start.map(|(line, program)| StartLine { line, program });
+        let setup = self.state.workspace.outline.selected.clone();
+        self.state.job.start =
+            start.zip(setup).map(|((line, program), setup)| StartLine { setup, line, program });
+        self.expire_approvals(false);
         let command = PlaybackCmd::SeekLine(line.map_or(1, program_line));
         if self.availability(&Command::Playback(command)).allowed {
             self.playback(command);
@@ -98,17 +101,33 @@ impl Core {
 /// Dismiss's task label, which the Job toolbar reads to show it pending.
 pub(crate) const DISMISS: &str = "Dismiss";
 
+/// The last run belongs to this project (New and Open clear last_run), this setup
+/// and this exact program. Identical text from another setup is insufficient.
+pub fn can_resume(state: &AppState, id: &str) -> bool {
+    let Some(last) = state.job.last_run.as_ref().filter(|run| run.id == id) else { return false };
+    let Some(session) = state.job.session.as_ref().filter(|session| session.id == id) else { return false };
+    state.workspace.outline.selected.as_ref() == Some(&last.setup)
+        && state
+            .selected_toolpath()
+            .and_then(|slot| slot.ready())
+            .is_some_and(|data| same_program(&data.program, &session.data.program))
+}
+
+fn same_program(left: &Arc<str>, right: &Arc<str>) -> bool {
+    Arc::ptr_eq(left, right) || left == right
+}
+
 /// The line of the selected program Run starts from when not the first: the one chosen, or while
 /// its job is on the machine, the one the job started from.
 pub fn start_line(state: &AppState) -> Option<u64> {
     let data = state.selected_toolpath()?.ready()?;
-    let selected = |program: &Arc<str>| Arc::ptr_eq(program, &data.program) || *program == data.program;
     if let Some(job) = &state.machine.snapshot.job {
-        let session = state.job.session.as_ref().filter(|session| session.id == job.id)?;
-        return session.start_line.filter(|_| selected(&session.data.program));
+        return state.job.session.as_ref()?.start_line.filter(|_| can_resume(state, &job.id));
     }
     let start = state.job.start.as_ref()?;
-    selected(&start.program).then_some(start.line)
+    (state.workspace.outline.selected.as_ref() == Some(&start.setup)
+        && same_program(&start.program, &data.program))
+    .then_some(start.line)
 }
 
 /// The tool Run would keep: the first tool change it plays, while no job is on the machine and
@@ -131,8 +150,13 @@ pub fn keepable_tool(state: &AppState) -> Option<i32> {
 pub(super) fn run_request(state: &AppState, id: String, name: String, data: &ToolpathData) -> RunRequest {
     let assists = state.workspace.outline.selected_setup().map(|plate| plate.assembly.assists);
     let keep = state.job.keep_tool && keepable_tool(state).is_some();
-    let contacts =
-        data.operations.iter().filter(|span| span.contacts).map(|span| span.id.as_str().to_owned()).collect();
+    let start_line = start_line(state);
+    let contacts = data
+        .operations
+        .iter()
+        .filter(|span| span.contacts && u64::from(span.last_line) >= start_line.unwrap_or(1))
+        .map(|span| span.id.as_str().to_owned())
+        .collect();
     RunRequest {
         id,
         name,
@@ -140,6 +164,6 @@ pub(super) fn run_request(state: &AppState, id: String, name: String, data: &Too
         assists,
         keep_tool: keep.then_some(true),
         contacts,
-        start_line: start_line(state),
+        start_line,
     }
 }

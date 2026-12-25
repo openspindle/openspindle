@@ -61,6 +61,7 @@ impl Default for JobView {
 /// line.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StartLine {
+    pub setup: SetupId,
     pub line: u64,
     pub program: Arc<str>,
 }

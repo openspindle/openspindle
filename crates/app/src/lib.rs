@@ -25,7 +25,7 @@ pub use app_core::checklist::{
 };
 pub use app_core::import::NC_PROGRAMS;
 pub use app_core::notifications::{MACHINE_NOTIFICATION_PREFIX, NOTIFICATION_SETTINGS_URL};
-pub use app_core::run::{keepable_tool, start_line};
+pub use app_core::run::{can_resume, keepable_tool, start_line};
 pub use app_core::{Core, flow_start_ready};
 pub use availability::anchors::{AnchorChange, anchor_changes, device_machine_models};
 pub use availability::arrange::{ArrangeTarget, arrange_target};
@@ -54,9 +54,9 @@ pub use state::{
     FlowRun, FlowStart, FusionFixtureFlow, FusionSendFlow, FusionView, HeightMapView, HomePicture,
     HomePictures, ImportView, JobView, LibrariesView, LinkedFile, MachineStatus, ModelsView, NOTICE_CAPACITY,
     NOTICE_LIFETIME, Notice, NoticeLevel, NotificationPermission, PcbView, PrefsView, PrepareView,
-    ReportsView, Restoring, RunRecord, RunSession, SendCase, SendPhase, SetupView, ShellState, SimulatorView,
-    Slot, StepKind, StrategyPictures, TASK_CAPACITY, TaskRecord, TaskStatus, ToolStatus, ToolpathSlot,
-    ToolsView, Touching, Underway, ViewState, ViewportState, Work, WorkView, WorkspaceState,
+    ReportsView, Restoring, RunApproval, RunRecord, RunSession, SendCase, SendPhase, SetupView, ShellState,
+    SimulatorView, Slot, StepKind, StrategyPictures, TASK_CAPACITY, TaskRecord, TaskStatus, ToolStatus,
+    ToolpathSlot, ToolsView, Touching, Underway, ViewState, ViewportState, Work, WorkView, WorkspaceState,
     model_picture_id, model_picture_parts, ready_program,
 };
 pub use wire::CommandError;

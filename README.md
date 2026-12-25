@@ -31,7 +31,7 @@ OpenSpindle is a desktop app for preparing, checking and running jobs on a Maker
 - The job followed live in the 3D view, with the moves ahead and the time left
 - Machine controls, a console to send the machine one line at a time, the machine's camera, its height map and its anchors
 - Machine alarms by name, with what clears them; a pressed E-stop and failed homing diagnosed, with a read of the home switches
-- A built-in Z1 simulator to try jobs on without a machine
+- A built-in Z1 simulator to try jobs on without a machine. It requires Node.js 22.18 or later, including in the installed app. The installer includes the simulator's npm dependencies.
 - A firmware configuration editor with verified saves, the vacuum, and the work light
 - A tool library (**Library › Tool Library…**) with Autodesk Fusion import and Makera, Genmitsu, SpeTool, Dreanique and FoxAlien catalogs
 - STEP-NC project files

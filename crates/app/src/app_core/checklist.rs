@@ -845,6 +845,24 @@ impl Core {
         if known || errors || data.program.is_empty() {
             return changed;
         }
+        // A contact report belongs to one complete routine. Inside its operation
+        // we cannot tell which contacts would be missing from a partial replay.
+        if let Some(line) = start
+            && let Some(span) = data.operations.iter().find(|span| {
+                span.contacts && u64::from(span.first_line) < line && line <= u64::from(span.last_line)
+            })
+        {
+            self.state.job.checks.program = Some(ProgramCheck {
+                plan: data.key,
+                connection,
+                start,
+                result: Slot::Failed(format!(
+                    "Line {line} is inside a probing operation. Start at line {} or after line {}.",
+                    span.first_line, span.last_line
+                )),
+            });
+            return true;
+        }
         self.state.job.checks.program = Some(ProgramCheck {
             plan: data.key,
             connection: connection.clone(),

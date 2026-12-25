@@ -173,7 +173,9 @@ pub fn refused_to_others(state: &AppState, cmd: &Command) -> Option<AgentReason>
         | Command::Job(JobCmd::SaveAnchorChoice(_) | JobCmd::SaveAnchorFollow(_)) => {
             Some(AgentReason::OnlyUserAnchors)
         }
-        Command::Job(JobCmd::StartLine(_) | JobCmd::ResumeFrom(_)) => Some(AgentReason::OnlyUserSettings),
+        Command::Job(JobCmd::KeepTool(_) | JobCmd::StartLine(_) | JobCmd::ResumeFrom(_)) => {
+            Some(AgentReason::OnlyUserSettings)
+        }
         Command::Edit(edit) => refused_edit(edit, 0),
         Command::Import(ImportCmd::Files(None) | ImportCmd::PartModel { path: None, .. })
         | Command::Model(ModelCmd::Add(None) | ModelCmd::Mesh { path: None, .. })

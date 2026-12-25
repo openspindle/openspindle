@@ -37,7 +37,21 @@ struct Package {
 }
 
 pub fn bundle() -> bool {
-    let Some(package) = package() else { return false };
+    let Some(mut package) = package() else { return false };
+    if cfg!(any(target_os = "macos", windows)) {
+        let stage = package.target_dir.join("bundle-z1-simulator");
+        let mut node = Command::new("node");
+        node.arg(root().join("tools/z1-simulator/package.mjs")).arg(&stage);
+        if !run(&mut node) {
+            eprintln!("bundle: cannot prepare the Z1 simulator with Node.js 22.18+ and npm");
+            return false;
+        }
+        let Some(resources) = package.settings["resources"].as_array_mut() else {
+            eprintln!("bundle: missing packager resources");
+            return false;
+        };
+        resources.push(json!({ "src": stage, "target": "tools/z1-simulator" }));
+    }
     if cfg!(target_os = "macos") {
         return mac(package);
     }

@@ -1,7 +1,7 @@
 {
   "name": "openspindle-z1-simulator",
   "private": true,
-  "description": "Development-only Makera Z1 simulator over TCP, for testing machine adapters without a machine",
+  "description": "Makera Z1 simulator over TCP, for testing machine adapters without a machine",
   "type": "module",
   "engines": {
     "node": ">=22.18"

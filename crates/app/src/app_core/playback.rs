@@ -11,6 +11,9 @@ impl Core {
         let plate = self.state.workspace.outline.selected.clone();
         let slot = plate.as_ref().and_then(|id| self.state.toolpaths.get(id));
         let key = slot.map(|slot| slot.key);
+        if self.state.job.start.as_ref().is_some_and(|start| plate.as_ref() != Some(&start.setup)) {
+            self.state.job.start = None;
+        }
         let total = slot.and_then(|slot| slot.timing.as_ref()).map(|timing| timing.total_s);
         let playback = &mut self.state.job.playback;
         if playback.setup != plate || playback.key != key {

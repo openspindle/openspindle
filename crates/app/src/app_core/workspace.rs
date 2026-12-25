@@ -115,6 +115,7 @@ impl Core {
             .collect();
         self.state.view.visibility = view.visibility;
         self.state.job.last_run = None;
+        self.state.job.start = None;
         // The new project's setups follow the anchors read before it came.
         self.state.anchors.followed = None;
         self.state.anchors.tool_setter_followed = None;

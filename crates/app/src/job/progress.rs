@@ -185,7 +185,11 @@ impl<'a> Run<'a> {
             current: None,
         };
         run.place();
-        run.skip_before(crate::app_core::run::start_line(state));
+        let start = match job {
+            Some(job) => job.program.start.map(|start| start.line),
+            None => crate::app_core::run::start_line(state),
+        };
+        run.skip_before(start);
         run
     }
 
@@ -281,9 +285,22 @@ impl<'a> Run<'a> {
             stages.iter().map(|stage| subject.task(stage.operation)).collect();
         let changes: Vec<Vec<i64>> = stages.iter().map(|stage| subject.changes_to(stage.operation)).collect();
         let mut taken: HashSet<(String, usize)> = HashSet::new();
+        // The machine reports touches in order, without an operation id for surface,
+        // grid and tool measurements. Never match them to a skipped stage.
+        let first = job.program.start.zip(subject.data).map_or(0, |(start, data)| {
+            stages
+                .iter()
+                .position(|stage| {
+                    subject
+                        .span_index(stage.operation)
+                        .and_then(|index| data.operations.get(index))
+                        .is_some_and(|span| u64::from(span.last_line) >= start.line)
+                })
+                .unwrap_or(stages.len())
+        });
         let mut reached: isize = -1;
         let mut place = |key: String, fits: &dyn Fn(usize) -> bool, reached: &mut isize| {
-            let from = (*reached).max(0) as usize;
+            let from = first.max((*reached).max(0) as usize);
             for index in from..stages.len() {
                 if fits(index) && !taken.contains(&(key.clone(), index)) {
                     taken.insert((key, index));
@@ -333,7 +350,7 @@ impl<'a> Run<'a> {
         if let JobKind::WaitingTool(wait) = self.kind
             && let Some(tool) = wait.requested_tool
         {
-            let from = reached.max(0) as usize;
+            let from = first.max(reached.max(0) as usize);
             if let Some(index) =
                 (from..stages.len()).find(|&at| changes.get(at).is_some_and(|tools| tools.contains(&tool)))
             {

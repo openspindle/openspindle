@@ -102,7 +102,9 @@ impl Core {
                 Some(ApprovalExpiry::MachineChanged)
             } else if now.saturating_duration_since(request.made_at) > APPROVAL_LIFETIME {
                 Some(ApprovalExpiry::WaitedTooLong)
-            } else if document_changed && matches!(request.command, Command::Machine(MachineCmd::Run)) {
+            } else if matches!(request.command, Command::Machine(MachineCmd::Run))
+                && (document_changed || ready_program(&self.state) != request.context.run)
+            {
                 Some(ApprovalExpiry::ProjectChanged)
             } else {
                 None

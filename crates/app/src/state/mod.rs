@@ -130,8 +130,8 @@ pub struct ApprovalContext {
     pub connection: Option<String>,
     pub job: Option<(String, JobPhase)>,
     pub machine_state: Option<MachineState>,
-    /// For Run: the selected setup and its ready plan key, the program that runs if approved.
-    pub run: Option<(SetupId, PlanKey)>,
+    /// What the user is being asked to run, including options outside the plan.
+    pub run: Option<RunApproval>,
 }
 
 impl ApprovalContext {
@@ -156,11 +156,28 @@ impl ApprovalContext {
     }
 }
 
-/// The selected setup and its plan key, when its program is ready.
-pub fn ready_program(state: &AppState) -> Option<(SetupId, PlanKey)> {
-    let plate = state.workspace.outline.selected.clone()?;
-    let slot = state.toolpaths.get(&plate)?;
-    slot.ready().map(|data| (plate, data.key))
+/// A Run approval covers both the requested setting and the tool actually eligible
+/// to skip the change. The latter can change with telemetry, without a project edit.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RunApproval {
+    pub setup: SetupId,
+    pub key: PlanKey,
+    pub start_line: Option<u64>,
+    pub keep_tool: bool,
+    pub kept_tool: Option<i32>,
+}
+
+pub fn ready_program(state: &AppState) -> Option<RunApproval> {
+    let setup = state.workspace.outline.selected.clone()?;
+    let key = state.toolpaths.get(&setup)?.ready()?.key;
+    let keep_tool = state.job.keep_tool;
+    Some(RunApproval {
+        setup,
+        key,
+        start_line: crate::start_line(state),
+        keep_tool,
+        kept_tool: keep_tool.then(|| crate::keepable_tool(state)).flatten(),
+    })
 }
 
 /// A background task a command started.
