@@ -84,7 +84,7 @@ pub fn edge_along(plate: &Setup, edge: &GeometryRef) -> Option<[f64; 2]> {
     let item = inspected_edge(plate, edge)?;
     let [dx, dy] = [item.end[0] - item.start[0], item.end[1] - item.start[1]];
     let length = dx.hypot(dy);
-    (length > f64::EPSILON).then(|| [dx / length, dy / length])
+    if length > f64::EPSILON { Some([dx / length, dy / length]) } else { None }
 }
 
 /// The point over an edge's top `approach` in from its middle, on the bed: where a straightness

@@ -291,7 +291,7 @@ fn find_outliers(samples: &[HeightSample], thresholds: &HeightMapThresholds) -> 
         .zip(&residuals)
         .filter_map(|(sample, residual)| {
             let deviation = residual - center;
-            let score = (mad > 0.0).then(|| (0.6745 * deviation) / mad);
+            let score = if mad > 0.0 { Some((0.6745 * deviation) / mad) } else { None };
             let outlier = deviation.abs() > thresholds.outlier_floor
                 && score.is_none_or(|score| score.abs() > thresholds.outlier_score);
             outlier.then_some(HeightOutlier {
