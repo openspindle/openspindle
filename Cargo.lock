@@ -1070,7 +1070,7 @@ dependencies = [
 
 [[package]]
 name = "egui-wgpu"
-version = "0.37.0"
+version = "0.4.0"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -2798,7 +2798,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "openspindle"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "block2 0.6.2",
  "eframe",
@@ -2826,7 +2826,7 @@ dependencies = [
 
 [[package]]
 name = "openspindle-adapters"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "log",
@@ -2849,7 +2849,7 @@ dependencies = [
 
 [[package]]
 name = "openspindle-app"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "log",
  "openspindle-mesh",
@@ -2865,7 +2865,7 @@ dependencies = [
 
 [[package]]
 name = "openspindle-automation"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "openspindle",
  "openspindle-app",
@@ -2877,7 +2877,7 @@ dependencies = [
 
 [[package]]
 name = "openspindle-cad"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cxx",
  "cxx-build",
@@ -2887,7 +2887,7 @@ dependencies = [
 
 [[package]]
 name = "openspindle-control"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "getrandom 0.3.4",
  "log",
@@ -2902,7 +2902,7 @@ dependencies = [
 
 [[package]]
 name = "openspindle-domain"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "clipper2-sys",
@@ -2921,7 +2921,7 @@ dependencies = [
 
 [[package]]
 name = "openspindle-formats"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "indexmap",
@@ -2941,7 +2941,7 @@ dependencies = [
 
 [[package]]
 name = "openspindle-host"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "log",
  "openspindle-domain",
@@ -2961,7 +2961,7 @@ dependencies = [
 
 [[package]]
 name = "openspindle-machine"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "chrono",
  "futures",
@@ -2981,7 +2981,7 @@ dependencies = [
 
 [[package]]
 name = "openspindle-machine-contract"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "indexmap",
  "openspindle-nc",
@@ -2994,7 +2994,7 @@ dependencies = [
 
 [[package]]
 name = "openspindle-mcp"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "openspindle-app",
  "openspindle-automation",
@@ -3004,7 +3004,7 @@ dependencies = [
 
 [[package]]
 name = "openspindle-mesh"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "glam",
  "gltf",
@@ -3015,14 +3015,14 @@ dependencies = [
 
 [[package]]
 name = "openspindle-nc"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "openspindle-pictures"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "image",
  "openspindle-ports",
@@ -3033,7 +3033,7 @@ dependencies = [
 
 [[package]]
 name = "openspindle-ports"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "openspindle-domain",
  "openspindle-machine-contract",
@@ -3046,7 +3046,7 @@ dependencies = [
 
 [[package]]
 name = "openspindle-present"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "chrono",
  "glam",
@@ -3060,14 +3060,14 @@ dependencies = [
 
 [[package]]
 name = "openspindle-reasons"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "openspindle-rpc"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "futures",
  "log",
@@ -3080,7 +3080,7 @@ dependencies = [
 
 [[package]]
 name = "openspindle-rules"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "indexmap",
  "serde",
@@ -3088,7 +3088,7 @@ dependencies = [
 
 [[package]]
 name = "openspindle-scene"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "glam",
  "openspindle-mesh",
@@ -3097,7 +3097,7 @@ dependencies = [
 
 [[package]]
 name = "openspindle-ui"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "egui",
  "egui-wgpu",
@@ -3113,7 +3113,7 @@ dependencies = [
 
 [[package]]
 name = "openspindle-viewer"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "bytemuck",
  "log",
@@ -5379,7 +5379,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde_json",
 ]
