@@ -1,0 +1,284 @@
+{
+  "description": "Catalogs derived from the user-supplied resources in this workspace.",
+  "transformations": [
+    "Combined seven Makera milling libraries; excluded standalone holders and lasers.",
+    "Kept the supplied metric Genmitsu copy to avoid duplicate inch representations.",
+    "Named every tool by style and size in its source unit; the vendor's description is kept as vendor-description.",
+    "Set each catalog's vendor name, took SpeTool product IDs from the catalog numbers in their descriptions and moved coatings from names to coating.",
+    "Removed float noise from geometry (1.499999999999994 became 1.5) and merged records that describe the same tool, such as SpeTool single tools and five-packs or a Genmitsu bit in several kits; a merged tool keeps every product ID and preset (mergedDuplicates).",
+    "Corrected the dimensions that contradict the vendors' own product pages or descriptions (corrections); presets, holders, shafts and source units are otherwise unchanged.",
+    "Typed the Makera, Genmitsu and SpeTool engraving bits, which their Fusion libraries type as chamfer mills (Fusion has no engraving type), as OpenSpindle's engraving type, with their tip diameter as the diameter (DC) as that type has it; their shank, taper angle and tip are unchanged. V-bits and chamfer mills stay chamfer mills.",
+    "Expressions are inert source metadata and were never evaluated; description, product ID and vendor expressions follow the tidied values.",
+    "Converted the transcribed Dreanique TRS dimension tables to Fusion thread mills; each item code is checked against its pitch, cutting diameter and shank cells.",
+    "Dreanique thread mills have one flute and one profile (NOF and NT 1), as the code key states; the right hand, 60 degree ISO metric profile and absent coolant supply are assumed, as the tables do not state them. L1 is the shoulder length. Neck diameter, flute and body lengths, tool numbers and cutting presets are not in the tables and are left out.",
+    "Converted the Dreanique W2B dimension table, from the Dreanique Official Store's AliExpress listing (the tools' product link), to Fusion ball end mills; each item code is checked against its radius and flute length cells, and the listing's own drawings of 13 of the sizes agree with the table.",
+    "Dreanique W2B ball end mills have two carbide flutes, as the listing states; the right hand and absent coolant supply are assumed. D1 is the cutting diameter, L1 the flute length, D the shank diameter and L the overall length. Shoulder, neck and body lengths, tool numbers and cutting presets are not in the table and are left out, except where SpeTool supplies them (below). When the Wayback Machine archived the listing (31 August 2022) it offered 13 of the table's 17 sizes, all but W2B-R0.5-L04, W2B-R0.75-L06, W2B-R5.0-L45 and W2B-R6.0-L45.",
+    "Dreanique's W2B presets (named Recommended) come from the recommended cutting parameters on the W2B listing: the low end of its spindle speed and feed ranges, with the ranges in each preset's description. The table gives no material, depth, plunge feed or stepover. Ø3 takes the Ø2.5 row, which the Ø3.1 row equals.",
+    "Converted Dreanique's SP1F dimension table to Fusion flat end mills with one flute (O-flutes). Its D3.1 codes and 3.1 mm cells are 3.175 mm (1/8″) cutters, as Dreanique's DSA1F table and SpeTool's descriptions of its SP1F-D3.1 bits give. Each has three presets from Dreanique's SP1F/DSP1F cutting parameter table: soft wood and plastic, acrylic (compressed air) and aluminium and copper (compressed air; the table allows air or mist). They take the low end of the speed and feed ranges; the wood and acrylic stepdown is the low end of the depth range, the aluminium stepdown the slotting limit, 0.5 × D. The listing's other SP1F table, with narrower ranges in two groups, is not used. The SP1F listing's address is not known, so these tools have no product link.",
+    "Converted Dreanique's DSA1F (one flute) and DAU3E (three flutes) dimension tables to DLC-coated Fusion flat end mills for aluminium. DSA1F presets (Aluminium and copper, with mist) come from the DSA1F column of the cutting parameter table on the DSA1F listing: the low end of the speed and feed ranges and the slotting depth, 0.5 × D. DAU3E tools have no presets, as no cutting parameters were found for them.",
+    "The DSA1F listing's 2022 table gave shorter overall lengths for D4.0-L12, L15, L17 and L22 (45 mm), D6.0-L25 (50), D8.0-L32 (60) and D10.0-L42 (85), 3.1 mm for the D3.1 cutters and a 12 mm flute for D8.0-L17; the catalog follows the current table, which also adds seven sizes.",
+    "For every Dreanique family, each item code is checked against its diameter and flute length cells; the right hand and absent coolant supply are assumed.",
+    "Converted Dreanique's ECP3F dimension table to Fusion chamfer mills with three flutes and a pointed tip, in 60, 90 and 120 degree included angles (A; the taper angle is half of it). D is both the shank and the cutting diameter, as the drawing and SpeTool's descriptions give, and L the overall length. The flute length is the cone's length, D/2 divided by the tangent of half the angle, rounded to 0.001 mm. The table calls the tools coated but names no coating, so coating is left out. The ECP3F listing's address is not known, so these tools have no product link. Only the four sizes SpeTool also sells (below) have a preset, as no Dreanique cutting parameters were found.",
+    "SpeTool sells Dreanique tools under its own product IDs, with Dreanique's item codes as SKUs (W2B, SP1F, SA1F, SP2FC, ST2F, AU3E and more). Eight are in this catalog, matched by SKU and dimensions: W04801 is W2B-R3.0-L24, W04802 is W2B-R4.0-L32, W03501 is SP1F-D3.1-L15, W03502 is SP1F-D3.1-L12, W06506 is ECP3F-D4.0-R60, W06507 is ECP3F-D4.0-R90, W06508 is ECP3F-D6.0-R60 and W06509 is ECP3F-D6.0-R90. Their Dreanique records take SpeTool's preset (named SpeTool default) and its body, shoulder and assembly gauge lengths; SpeTool's tool numbers are left out. SpeTool's W03503 record describes the uncoated SA1F-D6.0-L22, not the DLC-coated DSA1F-D6.0-L22 (SpeTool sells a DLC variant under the same number), and W03504 and W03505 are SpeTool-coated SP1F bits (SP1FT), so none of those three is copied. SpeTool sells no other W2B or ECP3F size and no thread mills. SpeTool's W06508 flute length, 5.2 mm, is the ECP3F-D6.0-R60 cone length (5.196 mm) rounded.",
+    "Translated SpeTool's Chinese preset name 默认预设 (default preset) to Default, as its other default presets are named.",
+    "The Makera Wired Probe 2.0's dimensions in makera-probe.json, and its model public/models/makera-wired-probe-2.glb (scripts/wired-probe.mjs), are estimated from Makera's product photos, scaled by the known diameters of its shank adapters; they are not measured.",
+    "The Makera 3D Probe's model assets/models/makera-3d-probe.glb is converted from its CAD model assets/models/makera-3d-probe.step (modelled for OpenSpindle) by the app's STEP reader (cargo run -p openspindle-adapters --example step_glb -- assets/models/makera-3d-probe.step assets/models/makera-3d-probe.glb). Its dimensions in makera-probe.json (overall, body and shoulder lengths and the shaft's segments) are measured from that CAD model's cylinders and cones; its shank is 1/8″ (3.175 mm) by its collet, the model's Ø3.15 mm being clearance. Its post-processor number, 9999, is the tool number the Z1 firmware gives the 3D probe (ATCHandler.cpp)."
+  ],
+  "sourceRepository": "https://github.com/MakeraInc/CarveraProfiles",
+  "sourceRevision": "de08a657bdc9c230a094dbdba792acd70bfcdf32",
+  "license": "Source rights remain with their respective owners. No license grant is inferred from the supplied files.",
+  "catalogs": [
+    {
+      "id": "makera",
+      "name": "Makera",
+      "description": "Milling, engraving, drilling and thread tools",
+      "fileName": "makera.json",
+      "url": "/tool-libraries/makera.json",
+      "count": 124,
+      "sources": [
+        {
+          "path": "resources/CarveraProfiles/CAM_Post_Processors/Fusion360-profiles/Tool Files/Makera Ball Endmills.tools",
+          "sha256": "e561688c5ed2da3599b67a1404aa422a5625c1763f3eea1e53c8c1e96aba49dd",
+          "member": "tools.json",
+          "memberSha256": "a7d5ca49e376616d4099c6e2395ecdc530322badfa2fe0051ec46bb3c9a03261",
+          "version": 36,
+          "count": 18
+        },
+        {
+          "path": "resources/CarveraProfiles/CAM_Post_Processors/Fusion360-profiles/Tool Files/Makera Corn Bits.tools",
+          "sha256": "e29b9499fbcf24f114be58b098b15f02de93a8a2f4f033b7a2ad46fb698e54fe",
+          "member": "tools.json",
+          "memberSha256": "590cbc58df3331f93f52703faba3525ff862fe302a2e2a4aad7122121ccc988f",
+          "version": 36,
+          "count": 20
+        },
+        {
+          "path": "resources/CarveraProfiles/CAM_Post_Processors/Fusion360-profiles/Tool Files/Makera Drill Bits.tools",
+          "sha256": "19918e3e68780db6c571b6991dbcc41d9e71038849d5fdf43abf6b26f9cef1eb",
+          "member": "tools.json",
+          "memberSha256": "a8c239b8aabec73a532bb0984730f4cd7d596499f7a0fdf96f080255d5adb348",
+          "version": 36,
+          "count": 30
+        },
+        {
+          "path": "resources/CarveraProfiles/CAM_Post_Processors/Fusion360-profiles/Tool Files/Makera Engraving Bits.tools",
+          "sha256": "77f78971172829945be59911a63df92bf7550ee41bce02a9ef5229b8dd86d5af",
+          "member": "tools.json",
+          "memberSha256": "4766ebb0d588c8fe151487147433d4f31e3ca87ee65c931295266a03a314d942",
+          "version": 36,
+          "count": 21
+        },
+        {
+          "path": "resources/CarveraProfiles/CAM_Post_Processors/Fusion360-profiles/Tool Files/Makera O Flute Bits.tools",
+          "sha256": "fe05e9c2a1effebce64044a328e3ebe84c6c19c5b243811dd9cef972115ab378",
+          "member": "tools.json",
+          "memberSha256": "b84afefd443b524097df05570cf5fbfade6e237ca315e977e8d52d70646e842f",
+          "version": 36,
+          "count": 25
+        },
+        {
+          "path": "resources/CarveraProfiles/CAM_Post_Processors/Fusion360-profiles/Tool Files/Makera Other Tools.tools",
+          "sha256": "3cfc62c85b6fddcacdd1299f1ad09ca4a09e82a9f491b32f0fc1797baaff43a7",
+          "member": "tools.json",
+          "memberSha256": "7779fa08222d85a8d66cb8cf7c4f5c2c994790b3b74bf442b23358bccb3f66d4",
+          "version": 36,
+          "count": 2
+        },
+        {
+          "path": "resources/CarveraProfiles/CAM_Post_Processors/Fusion360-profiles/Tool Files/Makera Thread Mills.tools",
+          "sha256": "05dd4d7323334d88c8b5b1fcab8599714989069b521c79a41169d7c3fe3de269",
+          "member": "tools.json",
+          "memberSha256": "7b9be67d165aa78e5f59a9a236a575c4ba4eb9cd270e59f69bfbecfce1664d28",
+          "version": 36,
+          "count": 8
+        }
+      ],
+      "mergedDuplicates": []
+    },
+    {
+      "id": "genmitsu",
+      "name": "Genmitsu",
+      "description": "SainSmart Genmitsu metric tool library",
+      "fileName": "genmitsu.json",
+      "url": "/tool-libraries/genmitsu.json",
+      "count": 211,
+      "sources": [
+        {
+          "path": "resources/genmitsutools.json",
+          "sha256": "90c830fd2fb2a1e3338b4871aca6ff19a259224340a7eea4f65a05677d8cc035",
+          "member": null,
+          "memberSha256": "90c830fd2fb2a1e3338b4871aca6ff19a259224340a7eea4f65a05677d8cc035",
+          "version": 18,
+          "count": 229
+        }
+      ],
+      "mergedDuplicates": [
+        "Genmitsu V 30° groove [VE10B]",
+        "Genmitsu V 30° groove [VE10A]",
+        "Genmitsu ball nose [MC30A]",
+        "Genmitsu flat end corncob [70C15], Nano Blue Coat",
+        "Genmitsu flat end corncob [70C15], Nano Blue Coat",
+        "Genmitsu flat end corncob [70C15], Nano Blue Coat",
+        "Genmitsu flat end corncob [70C15], Nano Blue Coat",
+        "Genmitsu flat end corncob [70C15], Nano Blue Coat",
+        "Genmitsu flat end corncob [70C08], Nano Blue Coat",
+        "Genmitsu flat end corncob [70C08], Nano Blue Coat",
+        "Genmitsu flat end corncob [70C08], Nano Blue Coat",
+        "Genmitsu flat end corncob [70C08], Nano Blue Coat",
+        "Genmitsu flat end corncob [70C08], Nano Blue Coat",
+        "Genmitsu flat end corncob [70C08], Nano Blue Coat",
+        "Genmitsu flat end corncob [70C08], Nano Blue Coat",
+        "Genmitsu flat end corncob [70C08], Nano Blue Coat",
+        "Genmitsu flat end corncob [70C08], Nano Blue Coat",
+        "Genmitsu flat end corncob [70C08], Nano Blue Coat"
+      ]
+    },
+    {
+      "id": "spetool",
+      "name": "SpeTool",
+      "description": "SpeTool library with metric and imperial tools",
+      "fileName": "spetool.json",
+      "url": "/tool-libraries/spetool.json",
+      "count": 220,
+      "sources": [
+        {
+          "path": "resources/SpeTool-Fusion-360-Tool-File-Database-251015.zip",
+          "sha256": "288196bc7d73b53f4343efb074ab817e71e9be805d0cec904b4b84c66cf1f7e0",
+          "member": "tools.json",
+          "memberSha256": "baba9acead90f04c4ea0920ee1a2408cfe5fb981152dcbad74147a21b5fad285",
+          "version": 36,
+          "count": 225
+        }
+      ],
+      "mergedDuplicates": [
+        "SpeTool W01001 5Pcs CNC 2D and 3D Carving 5.12 Deg Tapered Angle Ball Nose 0.25mm Radius x 1/8\" Shank x 15mm Cutting Length x 1-1/2\" Long 2 Flute SC TiAlN Coated Upcut Router Bits",
+        "SpeTool W01002 5Pcs CNC 2D and 3D Carving 4.16 Deg Tapered Angle Ball Nose 0.5mm Radius x 1/8\" Shank x 15mm Cutting Length x 1-1/2\" Long 2 Flute SC TiAlN Coated Upcut Router Bits",
+        "SpeTool W01003 5Pcs CNC 2D and 3D Carving 3.2 Deg Tapered Angle Ball Nose 0.75mm Radius x 1/8\" Shank x 15mm Cutting Length x 1-1/2\" Long 2 Flute SC TiAlN Coated Upcut Router Bits",
+        "SpeTool W01004 5Pcs CNC 2D and 3D Carving 2.24 Deg Tapered Angle Ball Nose 1.0mm Radius x 1/8\" Shank x 15mm Cutting Length x 1-1/2\" Long 2 Flute SC TiAlN Coated Upcut Router Bits",
+        "SpeTool W01505 0.25mm Radius x 6mm Shank x 30.5mm Cutting Length x 75mm Long 2 Flute Upcut Router Bit"
+      ]
+    },
+    {
+      "id": "dreanique",
+      "name": "Dreanique",
+      "description": "Dreanique solid carbide thread mills, ball end mills, O-flute bits, aluminium end mills and chamfer mills",
+      "fileName": "dreanique.json",
+      "url": "/tool-libraries/dreanique.json",
+      "count": 132,
+      "sources": [
+        {
+          "path": "resources/dreanique/trs-thread-mill-code-key.png",
+          "sha256": "35946e4b96afbc74dee362378e247f2bef06ebce7c00fb45858d2e415c2507c5"
+        },
+        {
+          "path": "resources/dreanique/trs-thread-mill-dimensions.webp",
+          "sha256": "197ea75d144d32af23f0ce51bf273662626f6e5142fbecbf9806064b2e07a271"
+        },
+        {
+          "path": "resources/dreanique/w2b-ball-end-mill-dimensions.webp",
+          "sha256": "5e2723fe2ef098d6a22ac840721ebdfd8fba1c38587bf56e1fb03e95baf2ba4e",
+          "url": "https://ae01.alicdn.com/kf/Hea072b12ecbb4da0bfb38c4489f8fbfaB/Dreanique-1pc-Carbide-Ball-Nose-End-Milling-Cutter-2-Flutes-R0-5-R4-0-End-Mill.jpg"
+        },
+        {
+          "path": "resources/dreanique/w2b-cutting-parameters.webp",
+          "sha256": "fec9561b9ccb6368f81b3b2d971093caaab5dae99732afd043900b92256dd420",
+          "description": "Recommended cutting parameters from the W2B listing, supplied by the user."
+        },
+        {
+          "path": "resources/dreanique/SP1F-dimensions.avif",
+          "sha256": "d567a6956f844d5a9d4ee74cbcd81e86bcceee9162bd29087941389b1b004026",
+          "description": "SP1F dimension table, supplied by the user."
+        },
+        {
+          "path": "resources/dreanique/SP1F-cutting-parameters.avif",
+          "sha256": "75851051f2fd1d6f97ab5b482452abf00d13a1a8d781f228d3011f407c218414",
+          "description": "The SP1F listing's cutting parameters in two groups (wood and plastic; acrylic, aluminium and copper), supplied by the user; not used for the presets."
+        },
+        {
+          "description": "Dreanique's SP1F/DSP1F cutting parameter table (soft wood and plastic, acrylic, aluminium and copper, with depths), which the SP1F presets use; supplied by the user in chat, not yet saved here."
+        },
+        {
+          "path": "resources/dreanique/DSA1F-dimensions.avif",
+          "sha256": "c1b95514e3110de8a3abfeb8745519b7474501fe55857ebbaf480cebd6edc82e",
+          "description": "DSA1F dimension table, supplied by the user.",
+          "url": "https://www.aliexpress.com/item/1005001910635126.html"
+        },
+        {
+          "path": "resources/dreanique/dsa1f-dimensions-2022.webp",
+          "sha256": "bff7cf3d997b4c068e58f2bebc8c8a43487e9246c93e5d4b74fbce4ca8b4bb90",
+          "description": "The DSA1F listing's dimension table as the Wayback Machine archived it on 23 July 2022; compared, not used.",
+          "url": "https://ae01.alicdn.com/kf/S7a17bbb7c6624aa1b29531d3c6067b558/Dreanique-1pc-3-175-4-6-8mm-CNC-Single-Flute-Solid-Tungsten-Carbide-Alloy-End-Mill.jpg"
+        },
+        {
+          "description": "The DSA1F listing's cutting parameters (SA1F; DSA1F, DW1F and DAU3E), which the DSA1F presets use; supplied by the user in chat, not yet saved here.",
+          "url": "https://www.aliexpress.com/item/1005001910635126.html"
+        },
+        {
+          "path": "resources/dreanique/DAU3E-dimensions.avif",
+          "sha256": "1e0208be9bbab05de1343c542c8dcad032a85c68ebdb3320596b84af24c1dbcc",
+          "description": "DAU3E dimension table, supplied by the user.",
+          "url": "https://www.aliexpress.com/item/1005004027451152.html"
+        },
+        {
+          "path": "resources/dreanique/ECP3F-dimensions.avif",
+          "sha256": "c4dfb2c6344bf4cbe7139661db0cb6c279a819385fbd94d8ecc35bba9292e49a",
+          "description": "ECP3F dimension table, supplied by the user."
+        }
+      ],
+      "mergedDuplicates": []
+    }
+  ],
+  "corrections": [
+    {
+      "guid": "cf0b7848-7784-4ef7-a7d5-b6202c7c6d4d",
+      "vendorDescription": "Makera Metal - 1.5*4.5mm",
+      "geometry": {
+        "LCF": 4.5,
+        "shoulder-length": 4.5
+      },
+      "evidence": "Makera sells the 1.5 mm ball nose for metal as 1.5mm * 4.5mm: https://www.makera.com/products/two-flute-ball-nose-bit-for-metal-1-8-shank"
+    },
+    {
+      "guid": "953b2061-953b-4638-b743-73bde232876d",
+      "vendorDescription": "Spiral O Metal 6*30mm DLC",
+      "geometry": {
+        "LCF": 30,
+        "shoulder-length": 30
+      },
+      "evidence": "Makera sells the 6 mm DLC O-flute for metal as 6mm * 30mm: https://global.makera.com/products/spiral-o-single-flute-bit-for-metal-6mm-shank"
+    },
+    {
+      "guid": "74094348-caf9-4e2c-a7da-dd1c33baf7a6",
+      "vendorDescription": "SpeTool W06010 SPE-X Extra Tool Life Coated Solid Carbide 30 Degree Engraving 0.015\" Tip Width x 1/4\" Shank x 2-1/4\" Long Signmaking Router Bit",
+      "geometry": {
+        "tip-diameter": 0.015
+      },
+      "evidence": "SpeTool's own description and product URL for W06010 both give a 0.015 inch tip; the record repeats W06009's 0.005 inch (the product page is no longer online)."
+    },
+    {
+      "guid": "e527ddba-86ad-4e46-a466-87d6fdb78279",
+      "vendorDescription": "SpeTool W04901 UP CUT 3 FL 6MM DIA x 32MM CL x 6MM SHANK x 75MM OVL ROUGHING CUTTER",
+      "geometry": {
+        "NOF": 3
+      },
+      "evidence": "SpeTool W04901 is a 3 flute roughing cutter: https://spetools.com/en-eu/products/spetool-eu-sc-up-cut-3-fl-6mm-dia-x-32mm-cl-x-6mm-shank-x-75mm-ovl-roughing-cutter"
+    },
+    {
+      "guid": "a68af107-a7e0-4496-ae17-21ca2c2be808",
+      "vendorDescription": "SpeTool W04902 UP CUT 3 FL 8MM DIA x 32MM CL x 8MM SHANK x 75MM OVL ROUGHING CUTTER",
+      "geometry": {
+        "NOF": 3
+      },
+      "evidence": "SpeTool W04902 is a 3 flute roughing cutter: https://spetools.com/en-eu/products/spetool-eu-sc-up-cut-3-fl-8mm-dia-x-32mm-cl-x-8mm-shank-x-75mm-ovl-roughing-cutter"
+    },
+    {
+      "guid": "88949f54-441d-4ddc-9edc-10bd630ba0d0",
+      "vendorDescription": "SpeTool W04801 Ball End Mill 6 mm Cutting Diameter 6 mm Shank 24 mm Cutting Length Double Flute Router Bit Solid Carbide Milling Cutter for DIY Woodworking Carving Engraving",
+      "preset": {
+        "v_f_plunge": 1333,
+        "f_n": 0.09521428571428571
+      },
+      "evidence": "SpeTool's W04801 preset plunges at 13333 mm/min, over three times its 4000 mm/min cutting feed. Its ramp feed is 1333 mm/min, and W04802's preset plunges at its ramp feed, a third of its cutting feed, so 13333 has one 3 too many; the feed per revolution follows the plunge feed. The Dreanique W2B-R3.0-L24, the same tool, takes the corrected preset."
+    }
+  ]
+}

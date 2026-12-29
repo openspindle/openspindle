@@ -75,7 +75,11 @@ export const DEFAULT_SURFACE_Z = -82.35
 const surfaceUnder = (machine: AutomationMachine) =>
   machine.surfaceAt(machine.mpos[0], machine.mpos[1])
 
-/** The tool sensor's contact for a tool of that number. */
+/**
+ * The simulated machine's tool sensor contact for a tool of that number: the machine Z at which
+ * it meets the tool setter, as M499 reports it. These are this simulated machine's values, not
+ * the app's: the app reads them from the machine.
+ */
 export function sensorZ(tool: number) {
   if (tool === 0) return -76.5
   // A Z1 Pro measured its 3D probe (T9999) at -67.174 (2026-09-28): 9.4 mm longer, as fitted,
@@ -384,6 +388,9 @@ export function levelGrid(
 const POCKET = { halfX: 8, halfY: 6 }
 const BOSS_INSET = 6
 
+/** The ball's radius, mm: the 3D probe's Ø2 mm ball, the routines' default D, which a probe touch offsets by. */
+export const BALL_RADIUS = 1
+
 /** A routine's value as the firmware reads it, or its default. */
 const value = (code: string, letter: string, fallback: number) => {
   const match = new RegExp(`${letter}([+-]?(?:\\d+\\.?\\d*|\\.\\d+))`).exec(
@@ -417,7 +424,7 @@ export function originRoutine(code: string, start: Xyz, ms: number): Step[] {
   if (!Object.hasOwn(SIGNS, subcode)) return []
   const signs = SIGNS[subcode]
   const queued = subcode <= 4
-  const radius = value(code, "D", 2) / 2
+  const radius = value(code, "D", BALL_RADIUS * 2) / 2
   const dx = signs[0] * value(code, "X", 20)
   const dy = signs[1] * value(code, "Y", 20)
   const dz = value(code, "Z", 2)

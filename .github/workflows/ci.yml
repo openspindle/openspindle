@@ -21,98 +21,79 @@ jobs:
   checks:
     name: Checks
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      # The checks bundle the app but never start Electron.
-      ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+    # Clippy builds OpenCASCADE from source on a fresh runner.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: 24
-          cache: npm
+      # The runner's rustup installs the toolchain rust-version and the lints need.
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt
 
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm run check
-      - run: npm run build
+      # fmt --check, clippy -D warnings over the workspace and the layer check.
+      - run: cargo xtask ci
 
-      - name: Check that the committed third-party notices are current
-        run: |
-          if ! git diff --exit-code --stat -- build/third-party-notices.json; then
-            echo "::error::build/third-party-notices.json is out of date: run npm run build and commit it"
-            exit 1
-          fi
-
-  package:
+  package-mac:
     name: Package (macOS)
     if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'release-please--')
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
+      - run: rustup toolchain install stable --profile minimal --target aarch64-apple-darwin,x86_64-apple-darwin
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24
-          cache: npm
+          package-manager-cache: false
+      - run: cargo install cargo-packager --version 0.11.8 --locked
 
-      - run: npm ci
+      # The universal app and DMG as a release builds them, but signed ad hoc and not notarized:
+      # no APPLE_SIGNING_IDENTITY, and no secrets.
+      - run: cargo xtask bundle
 
-      # The universal app as a release builds it, but ad-hoc signed and not notarized, and without
-      # an update feed, which electron-builder writes only beside a DMG or zip target. In a pull
-      # request's build electron-builder skips all signing unless told otherwise, which leaves an
-      # app macOS refuses to open; signing ad hoc takes no secrets.
-      - run: npm run package:mac -- --universal
-        env:
-          CSC_FOR_PULL_REQUEST: "true"
-
-      # ditto keeps the bundle's symlinks, which its signature covers.
-      - name: Zip the app
-        id: zip
+      - name: Name the DMG after the commit
+        id: name
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          version=$(node -p "require('./package.json').version")
-          file="OpenSpindle-$version-${HEAD_SHA::7}-universal-mac.zip"
-          ditto -c -k --keepParent release/mac-universal/OpenSpindle.app "$file"
+          dmg=$(ls target/universal-apple-darwin/release/OpenSpindle_*_universal.dmg)
+          version=$(basename "$dmg" | cut -d_ -f2)
+          file="OpenSpindle-$version-${HEAD_SHA::7}-universal.dmg"
+          mv "$dmg" "$file"
           echo "file=$file" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         id: upload
         with:
-          path: ${{ steps.zip.outputs.file }}
-          # The zip itself, not a zip of it.
+          path: ${{ steps.name.outputs.file }}
+          # The DMG itself, not a zip of it.
           archive: false
           retention-days: 14
           if-no-files-found: error
 
       - name: Link the build from the run's summary
         env:
-          FILE: ${{ steps.zip.outputs.file }}
+          FILE: ${{ steps.name.outputs.file }}
           URL: ${{ steps.upload.outputs.artifact-url }}
         run: |
           {
             echo "### Try this build"
             echo
-            echo "[$FILE]($URL): the universal app, ad-hoc signed and not notarized."
+            echo "[$FILE]($URL): the universal app, signed ad hoc and not notarized."
             echo
             echo "- macOS blocks its first launch: open it once, then choose **Open Anyway** in System Settings → Privacy & Security."
-            echo "- Quit an installed OpenSpindle first: this build uses the same data folder, and only one runs at a time."
-            echo "- It does not update itself."
+            echo "- Quit an installed OpenSpindle first: this build uses the same data folder."
           } >> "$GITHUB_STEP_SUMMARY"
 
   package-windows:
     name: Package (Windows)
     if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'release-please--')
     runs-on: windows-2025
-    timeout-minutes: 30
+    timeout-minutes: 60
     defaults:
       run:
         shell: bash
@@ -121,24 +102,25 @@ jobs:
         with:
           persist-credentials: false
 
+      - run: rustup toolchain install stable --profile minimal
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24
-          cache: npm
-
-      - run: npm ci
+          package-manager-cache: false
+      - run: cargo install cargo-packager --version 0.11.8 --locked
 
       # The installer a release builds, unsigned like it.
-      - run: npm run package:win -- --publish never
+      - run: cargo xtask bundle
 
       - name: Name the installer after the commit
         id: name
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          version=$(node -p "require('./package.json').version")
+          exe=$(ls target/release/openspindle_*_x64-setup.exe)
+          version=$(basename "$exe" | cut -d_ -f2)
           file="OpenSpindle-Setup-$version-${HEAD_SHA::7}.exe"
-          mv "release/OpenSpindle-Setup-$version.exe" "$file"
+          mv "$exe" "$file"
           echo "file=$file" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -161,6 +143,24 @@ jobs:
             echo "[$FILE]($URL): the x64 installer, not signed."
             echo
             echo "- Windows warns before it runs it: choose **More info**, then **Run anyway**."
-            echo "- It replaces an installed OpenSpindle and uses the same data folder."
-            echo "- It does not update to the release it becomes: install that once it is published."
+            echo "- It uses the same data folder as an installed OpenSpindle."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  simulator:
+    name: Z1 simulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tools/z1-simulator
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck

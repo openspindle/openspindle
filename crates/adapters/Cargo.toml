@@ -1,0 +1,30 @@
+[package]
+name = "openspindle-adapters"
+description = "The anti-corruption layer: the domain, formats, machine controller and host services behind the app's ports."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+openspindle-nc = { workspace = true }
+openspindle-ports = { workspace = true }
+openspindle-machine = { workspace = true }
+openspindle-machine-contract = { workspace = true }
+openspindle-rules = { workspace = true }
+openspindle-domain = { workspace = true }
+openspindle-formats = { workspace = true }
+openspindle-cad = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+base64 = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+openspindle-host = { workspace = true }
+log = { workspace = true }
+zune-jpeg = { workspace = true }

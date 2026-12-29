@@ -37,3 +37,7 @@ __unconfig*
 todos.json
 
 .gitnexus
+
+# Rust build output, and what the Tauri CLI generates beside the desktop app
+/target/
+/apps/desktop/gen/

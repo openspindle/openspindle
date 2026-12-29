@@ -1,8 +1,8 @@
 # Every push to main runs release-please, which keeps a release pull request open with the next
 # version and its release notes, worked out from the titles of the pull requests merged since the
 # last release. Merging it tags the release and creates it as a draft; the build jobs then build,
-# sign and notarize the universal Mac app and build the Windows installer, attaching both to the
-# draft, and the publish job publishes it once both are there. Installed apps update to it. See
+# sign and notarize the universal Mac app and build the Windows installer with `cargo xtask bundle`,
+# attaching both to the draft, and the publish job publishes it once both are there. See
 # docs/releasing.md.
 name: Release
 
@@ -66,79 +66,81 @@ jobs:
       contents: write
     env:
       TAG: ${{ needs.release-please.outputs.tag }}
-      BUILD_NUMBER: ${{ github.run_number }}
+      VERSION: ${{ needs.release-please.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.release-please.outputs.sha }}
           persist-credentials: false
 
-      # No dependency cache: a signed release installs everything from the registry.
+      # No dependency cache: a signed release builds everything from the registry. The universal
+      # app joins an Apple silicon and an Intel build.
+      - run: rustup toolchain install stable --profile minimal --target aarch64-apple-darwin,x86_64-apple-darwin
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24
-
-      - run: npm ci
+          package-manager-cache: false
+      - run: cargo install cargo-packager --version 0.11.8 --locked
 
       - name: Build, sign and notarize
         env:
-          # The Developer ID Application certificate with its private key, as a base64 .p12.
-          CSC_LINK: ${{ secrets.MAC_CERTIFICATE_P12 }}
-          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
-          # The App Store Connect API key notarytool signs in with.
+          # The Developer ID Application certificate with its private key, as a base64 .p12, which
+          # cargo-packager imports into a keychain of its own for the build; the identity names
+          # the only certificate there.
+          APPLE_CERTIFICATE: ${{ secrets.MAC_CERTIFICATE_P12 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: Developer ID Application
+          # The App Store Connect API key notarytool signs in with: cargo-packager takes its ID as
+          # APPLE_API_KEY and the key file's path as APPLE_API_KEY_PATH.
           APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
-          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
-          # Where the app reports errors, and the token that uploads the source maps to read them.
+          # Where the app reports errors; the build compiles it in.
           SENTRY_DSN: ${{ vars.SENTRY_DSN }}
-          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
-          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         run: |
-          if [ -z "$CSC_LINK" ] || [ -z "$APPLE_API_KEY_P8" ]; then
+          if [ -z "$APPLE_CERTIFICATE" ] || [ -z "$APPLE_API_KEY_P8" ]; then
             echo "::error::The signing and notarization secrets are missing; see docs/releasing.md"
             exit 1
           fi
-          if [ -z "$SENTRY_DSN" ] || [ -z "$SENTRY_AUTH_TOKEN" ]; then
-            echo "::warning::Without SENTRY_DSN this release reports no errors, and without SENTRY_AUTH_TOKEN its reports show minified code; see docs/releasing.md"
+          if [ -z "$SENTRY_DSN" ]; then
+            echo "::warning::Without SENTRY_DSN this release reports no errors; see docs/releasing.md"
           fi
-          # electron-builder 26 takes a path to the key; v27 takes its base64 contents instead.
-          export APPLE_API_KEY="$RUNNER_TEMP/AuthKey.p8"
-          printf '%s\n' "$APPLE_API_KEY_P8" > "$APPLE_API_KEY"
-          # package.json has the release's version; the run number is the build number
-          # (CFBundleVersion), which only ever grows.
-          npm run dist:mac -- --publish never -c.buildVersion="$BUILD_NUMBER"
+          export APPLE_API_KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s\n' "$APPLE_API_KEY_P8" > "$APPLE_API_KEY_PATH"
+          cargo xtask bundle
 
-      - name: Check that the app is notarized and can update
+      - name: Check that the app is universal, signed and notarized
+        working-directory: target/universal-apple-darwin/release
         run: |
-          xcrun stapler validate release/mac-universal/OpenSpindle.app
-          spctl --assess --type execute -vv release/mac-universal/OpenSpindle.app
-          if [ ! -f release/latest-mac.yml ] || [ ! -f release/mac-universal/OpenSpindle.app/Contents/Resources/app-update.yml ]; then
-            echo "::error::No update feed: electron-builder found no repository in package.json"
-            exit 1
-          fi
+          lipo OpenSpindle.app/Contents/MacOS/openspindle -verify_arch arm64 x86_64
+          lipo OpenSpindle.app/Contents/MacOS/openspindle-mcp -verify_arch arm64 x86_64
+          codesign --verify --strict --deep -vv OpenSpindle.app
+          xcrun stapler validate OpenSpindle.app
+          spctl --assess --type execute -vv OpenSpindle.app
 
-      # The DMG installs; installed apps update from latest-mac.yml, the zip and its blockmap.
+      # README.md names the DMG.
       - name: Attach the app to the draft release
+        working-directory: target/universal-apple-darwin/release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release upload "$TAG" release/*.dmg release/*.zip release/*.blockmap release/latest-mac.yml --clobber
+        run: |
+          mv "OpenSpindle_${VERSION}_universal.dmg" "OpenSpindle-${VERSION}-universal.dmg"
+          gh release upload "$TAG" "OpenSpindle-${VERSION}-universal.dmg" --clobber
 
   build-windows:
     needs: release-please
     if: needs.release-please.outputs.created == 'true'
     runs-on: windows-2025
     timeout-minutes: 60
-    # Sentry's token belongs to this environment, which only main deploys to.
+    # Builds only from main, as the Mac app does.
     environment: release
     # Attaches the installer to the draft release.
     permissions:
       contents: write
     env:
       TAG: ${{ needs.release-please.outputs.tag }}
-      # The installer's file version is the release's version and this build number.
-      BUILD_NUMBER: ${{ github.run_number }}
+      VERSION: ${{ needs.release-please.outputs.version }}
     defaults:
       run:
         shell: bash
@@ -148,37 +150,31 @@ jobs:
           ref: ${{ needs.release-please.outputs.sha }}
           persist-credentials: false
 
-      # No dependency cache: a release installs everything from the registry.
+      # No dependency cache: a release builds everything from the registry.
+      - run: rustup toolchain install stable --profile minimal
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24
-
-      - run: npm ci
+          package-manager-cache: false
+      - run: cargo install cargo-packager --version 0.11.8 --locked
 
       # Not signed yet: Windows warns before it runs an installer from the internet that no
-      # certificate vouches for (docs/releasing.md).
+      # certificate vouches for (docs/releasing.md). cargo-packager downloads NSIS for the build.
       - name: Build
         env:
           SENTRY_DSN: ${{ vars.SENTRY_DSN }}
-          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
-          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-        run: npm run dist:win -- --publish never
+        run: cargo xtask bundle
 
-      - name: Check that the app can update
-        run: |
-          if [ ! -f release/latest.yml ] || [ ! -f release/win-unpacked/resources/app-update.yml ]; then
-            echo "::error::No update feed: electron-builder found no repository in package.json"
-            exit 1
-          fi
-
-      # The installer installs, and installed apps update from latest.yml, the installer and its
-      # blockmap.
+      # README.md names the installer, without spaces: GitHub stores an uploaded file's spaces as
+      # dots.
       - name: Attach the installer to the draft release
+        working-directory: target/release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release upload "$TAG" release/OpenSpindle-Setup-*.exe release/OpenSpindle-Setup-*.exe.blockmap release/latest.yml --clobber
+        run: |
+          mv "openspindle_${VERSION}_x64-setup.exe" "OpenSpindle-Setup-${VERSION}.exe"
+          gh release upload "$TAG" "OpenSpindle-Setup-${VERSION}.exe" --clobber
 
   # The draft is published only once both apps are attached: published releases are immutable.
   publish:

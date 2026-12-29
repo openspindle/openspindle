@@ -7,18 +7,18 @@
 import {
   distanceAt,
   trapezoidDuration,
-} from "../../src/domain/motion/kinematics.ts"
-import type { MachineLimits } from "../../src/domain/motion/limits.ts"
+} from "./shared/domain/motion/kinematics.ts"
+import type { MachineLimits } from "./shared/domain/motion/limits.ts"
 import {
   BlockPlanner,
   arcChord,
   arcSlots,
   lineSlots,
-} from "../../src/domain/motion/planner.ts"
+} from "./shared/domain/motion/planner.ts"
 import type {
   Direction,
   PlannedBlock,
-} from "../../src/domain/motion/planner.ts"
+} from "./shared/domain/motion/planner.ts"
 
 export type Xyz = [number, number, number]
 /** A G2 or G3 arc in X and Y: the centre it turns about and the angle it sweeps. */

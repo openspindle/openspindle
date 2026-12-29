@@ -1,0 +1,20 @@
+[package]
+name = "openspindle-cad"
+description = "Reading CAD files (STEP) with OpenCASCADE: a model's assembly tree, each part's exact faces, edges and vertices, and a mesh whose vertices name their face. Bytes in, geometry and mesh out."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+build = "build.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+openspindle-domain = { workspace = true }
+cxx = { workspace = true }
+
+[build-dependencies]
+cxx-build = { workspace = true }
+occt-sys = { workspace = true }

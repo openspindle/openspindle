@@ -1,0 +1,14 @@
+[package]
+name = "openspindle-nc"
+description = "NC as OpenSpindle reads and writes it: the lexer, the codes, the interpreter and its events, program lines, the typed line writer, the glossary, and numbers as NC words write them. Pure: text in, values out."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true }

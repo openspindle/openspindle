@@ -1,0 +1,23 @@
+[package]
+name = "openspindle-mesh"
+description = "A model's mesh, its box and colours, decoded from a glTF binary."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+glam = { workspace = true }
+gltf = { workspace = true }
+# A decal's picture (PNG or JPEG) decoded, as a model carries it.
+image = { workspace = true }
+thiserror = { workspace = true }
+serde = { workspace = true, optional = true }
+
+[features]
+# Serialize/Deserialize on the box.
+serde = ["dep:serde", "glam/serde"]

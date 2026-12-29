@@ -1,0 +1,25 @@
+[package]
+name = "openspindle-ports"
+description = "The ports the app consumes (project, toolpaths, machine, camera, diagnosis, assets, preferences, dialogs and the host services) and their DTOs."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+openspindle-reasons = { workspace = true }
+# The composition's types (models, uses, relations, frames) are the ports' vocabulary: re-exported
+# in `project::composition`, never copied.
+openspindle-domain = { workspace = true }
+# The machine's snapshot, commands and requests are the contract's: re-exported in `machine`, never copied.
+openspindle-machine-contract = { workspace = true }
+serde = { workspace = true }
+# Opaque domain records in edits (`PlateRecord` and the others) and tools' unnamed keys.
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+# Sync types only (watch, broadcast): ports never runs a runtime.
+tokio = { version = "1", default-features = false, features = ["sync"] }

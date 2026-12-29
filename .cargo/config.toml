@@ -1,0 +1,7 @@
+[alias]
+xtask = "run -q -p xtask --"
+
+[env]
+# OpenCASCADE's CMake files (built by openspindle-cad through occt-sys) predate CMake 4, which
+# refuses projects that ask for compatibility below 3.5 unless told this floor.
+CMAKE_POLICY_VERSION_MINIMUM = "3.5"

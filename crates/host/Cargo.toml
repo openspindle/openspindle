@@ -1,0 +1,31 @@
+[package]
+name = "openspindle-host"
+description = "OpenSpindle's host services (storage, files, models, diagnostics)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+openspindle-rpc = { workspace = true }
+openspindle-domain = { workspace = true }
+openspindle-reasons = { workspace = true }
+openspindle-formats = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+log = { workspace = true }
+tokio = { workspace = true }
+sha2 = { workspace = true }
+tokio-util = { workspace = true }
+# Error reports: the events (Rust panics), and their gate and sending (reports.rs).
+sentry = { version = "0.49", default-features = false, features = ["backtrace", "contexts", "panic"] }
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "test-util"] }

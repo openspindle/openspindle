@@ -1,8 +1,8 @@
 /**
- * Development-only Makera Z1 simulator: `npm run sim:z1 -- [options]`.
+ * Development-only Makera Z1 simulator: `npm start -- [options]` (in tools/z1-simulator).
  * It listens where the app connects (TCP 2222), announces itself for discovery
  * (UDP 3333) and serves the camera WebSocket. Never point it at real hardware.
- * The app runs one of its own as well (Settings › General › Z1 Simulator device).
+ * The app connects to it like a machine: find it in Connect, or connect to 127.0.0.1:2222.
  */
 import { createWriteStream } from "node:fs"
 import { parseArgs } from "node:util"

@@ -1,0 +1,80 @@
+[package]
+name = "openspindle"
+description = "OpenSpindle desktop app: the egui window, its runtime and the adapters it runs on."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+# The composition (compose.rs) and the paths, for the window, the headless session
+# (openspindle-automation) and the drive example.
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "openspindle"
+path = "src/main.rs"
+
+[dependencies]
+openspindle-host = { workspace = true }
+openspindle-ports = { workspace = true }
+openspindle-adapters = { workspace = true }
+openspindle-app = { workspace = true }
+openspindle-control = { workspace = true }
+openspindle-present = { workspace = true }
+openspindle-pictures = { workspace = true }
+openspindle-ui = { workspace = true }
+openspindle-viewer = { workspace = true }
+eframe = { workspace = true }
+log = { workspace = true }
+pollster = { workspace = true }
+rfd = { workspace = true }
+# The app owns the one multi-thread runtime (architecture §2).
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+muda = { workspace = true }
+# The stoplight buttons inline in the header (titlebar.rs): the same versions winit uses.
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSResponder", "NSView", "NSWindow", "NSControl", "NSButton", "NSApplication"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSGeometry", "NSArray", "NSString", "NSSet", "NSError", "NSBundle"] }
+# A send from Autodesk Fusion as a notification with Open and Not now (notifications.rs).
+objc2-user-notifications = { version = "0.3", default-features = false, features = ["std", "bitflags", "block2", "UNUserNotificationCenter", "UNNotification", "UNNotificationAction", "UNNotificationCategory", "UNNotificationContent", "UNNotificationRequest", "UNNotificationResponse", "UNNotificationSettings", "UNNotificationSound", "UNNotificationTrigger"] }
+block2 = "0.6"
+
+[dev-dependencies]
+# The drive example's data folder, a scratch one for the run.
+tempfile = { workspace = true }
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+# The drive example's window opens without taking focus from the app in front (eframe's winit).
+winit = { version = "0.30", default-features = false }
+
+# The installable app, built by `cargo xtask bundle` with cargo-packager (docs/releasing.md):
+# OpenSpindle.app and its DMG on macOS, the NSIS installer on Windows. Paths are relative to this
+# folder. xtask adds the staged Z1 simulator under tools/z1-simulator.
+# The bundle carries the assets (paths::assets finds them in Resources/assets on macOS and
+# beside the executable on Windows) and the Autodesk Fusion add-in (paths::fusion_add_in, in
+# fusion360 beside them), which the Fusion dialog installs in Fusion; the fonts are compiled in.
+[package.metadata.packager]
+product-name = "OpenSpindle"
+identifier = "com.openspindle.desktop"
+publisher = "OpenSpindle"
+category = "Productivity"
+copyright = "Copyright (c) 2026 OpenSpindle contributors"
+icons = ["../../build/icon.icns", "../../build/icon.png", "../../build/icon.ico"]
+resources = [
+    { src = "../../assets", target = "assets" },
+    { src = "../../integrations/fusion360/OpenSpindleBridge", target = "fusion360/OpenSpindleBridge" },
+]
+
+[package.metadata.packager.macos]
+minimum-system-version = "11.0"
+info-plist-path = "Info.plist"
+
+[package.metadata.packager.nsis]
+installer-icon = "../../build/icon.ico"
