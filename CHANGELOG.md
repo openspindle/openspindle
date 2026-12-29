@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.0](https://github.com/openspindle/openspindle/compare/v0.3.0...v0.4.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* OpenSpindle runs as a native Rust app and resumes Z1 jobs from a selected line ([#54](https://github.com/openspindle/openspindle/issues/54))
+
+### Features
+
+* OpenSpindle runs as a native Rust app and resumes Z1 jobs from a selected line ([#54](https://github.com/openspindle/openspindle/issues/54)) ([fe7d03e](https://github.com/openspindle/openspindle/commit/fe7d03e8b0dfbf99dc0444623f7961e25063b695))
+* Set origin from a plate, machine clock sync, library-wide program fixtures and steadier transfers ([#45](https://github.com/openspindle/openspindle/issues/45)) ([c2e055b](https://github.com/openspindle/openspindle/commit/c2e055b389cca7fd85ac6948b0affd297f07bce3))
+* Suppress operations and paths, even solder-mask clearing, machine origin and more device controls ([#41](https://github.com/openspindle/openspindle/issues/41)) ([04f0e9d](https://github.com/openspindle/openspindle/commit/04f0e9dd2bb94a63832a1056c85f0a07716610ae))
+* **windows:** A Windows installer, built and released with the Mac app ([#39](https://github.com/openspindle/openspindle/issues/39)) ([dbc8f2b](https://github.com/openspindle/openspindle/commit/dbc8f2b83d4bb495837dcfd87525f0f4c6b34c54))
+
 ## [0.3.0](https://github.com/openspindle/openspindle/compare/v0.2.0...v0.3.0) (2026-10-03)
 
 
